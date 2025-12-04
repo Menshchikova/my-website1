@@ -1,0 +1,4085 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern JS Guide - Полный справочник JavaScript</title>
+    <style>
+        /* Базовые стили */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary: #3498db;
+            --primary-dark: #2980b9;
+            --secondary: #2c3e50;
+            --accent: #e74c3c;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --light: #f5f7fa;
+            --dark: #2c3e50;
+            --gray: #95a5a6;
+            --white: #ffffff;
+            --shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+        
+        body {
+            background-color: var(--light);
+            color: var(--dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* Шапка */
+        .header {
+            background: linear-gradient(135deg, var(--secondary), #4a6491);
+            color: var(--white);
+            padding: 30px;
+            border-radius: 0 0 20px 20px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+            position: relative;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0,0 L100,0 L100,100 Z" fill="rgba(255,255,255,0.05)"/></svg>');
+            background-size: cover;
+        }
+        
+        .header-content {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .logo {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        
+        .logo-icon {
+            font-size: 2rem;
+            margin-bottom: 5px;
+            background: var(--primary);
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(52, 152, 219, 0.3);
+        }
+        
+        .logo-text {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+            background: linear-gradient(90deg, var(--white), #a3d5ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .logo-subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        /* Поиск */
+        .search-container {
+            width: 100%;
+            position: relative;
+        }
+        
+        .search-form {
+            display: flex;
+            gap: 10px;
+            position: relative;
+        }
+        
+        .search-input {
+            flex: 1;
+            padding: 15px 20px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            background: rgba(255, 255, 255, 0.9);
+        }
+        
+        .search-input:focus {
+            outline: none;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            transform: translateY(-2px);
+            background: var(--white);
+        }
+        
+        .search-btn {
+            background: var(--primary);
+            color: var(--white);
+            border: none;
+            border-radius: 50px;
+            padding: 0 25px;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: var(--transition);
+            box-shadow: 0 4px 10px rgba(52, 152, 219, 0.3);
+            font-weight: 600;
+        }
+        
+        .search-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(52, 152, 219, 0.4);
+        }
+
+        /* Стили для автодополнения поиска */
+        .search-suggestions {
+            border: 1px solid #e0e0e0;
+            border-top: none;
+            border-radius: 0 0 15px 15px;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            max-height: 300px;
+            overflow-y: auto;
+            z-index: 1000;
+            display: none;
+            margin-top: 5px;
+        }
+
+        .suggestion-item {
+            display: block;
+            padding: 12px 15px;
+            text-decoration: none;
+            color: inherit;
+            border-bottom: 1px solid #f0f0f0;
+            transition: var(--transition);
+            cursor: pointer;
+            outline: none;
+            background: white;
+        }
+
+        .suggestion-item:hover,
+        .suggestion-item:focus {
+            background: #f8fafc;
+            border-left: 3px solid var(--primary);
+        }
+
+        .suggestion-item:last-child {
+            border-bottom: none;
+        }
+
+        .suggestion-title {
+            font-weight: 600;
+            color: var(--secondary);
+            margin-bottom: 4px;
+            font-size: 0.95rem;
+        }
+
+        .suggestion-preview {
+            color: #666;
+            font-size: 0.85rem;
+            margin-bottom: 4px;
+            line-height: 1.3;
+        }
+
+        .suggestion-category {
+            color: var(--primary);
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .suggestion-item.no-results {
+            color: #666;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .suggestion-item.no-results:hover {
+            background: transparent;
+            border-left: none;
+        }
+
+        /* Подсветка найденного текста */
+        .search-highlight {
+            background-color: #fff3cd;
+            padding: 1px 3px;
+            border-radius: 2px;
+            font-weight: 600;
+        }
+
+        /* Адаптивность для поиска */
+        @media (max-width: 768px) {
+            .search-suggestions {
+                position: fixed !important;
+                top: auto !important;
+                left: 20px !important;
+                right: 20px !important;
+                width: auto !important;
+                max-height: 50vh !important;
+            }
+        }
+        
+        /* Основной контент */
+        .main-content {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        /* Сайдбар */
+        .sidebar {
+            flex: 0 0 300px;
+        }
+        
+        .toc {
+            background: var(--white);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+        
+        .toc-title {
+            color: var(--secondary);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .toc-list {
+            list-style: none;
+        }
+        
+        .toc-item {
+            margin-bottom: 15px;
+        }
+        
+        .toc-link {
+            display: block;
+            padding: 10px 15px;
+            color: var(--secondary);
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: var(--transition);
+            border-left: 4px solid transparent;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .toc-link::before {
+            content: '▸';
+            font-size: 0.9rem;
+            transition: var(--transition);
+        }
+        
+        .toc-link:hover, .toc-link.active {
+            background-color: #f0f7ff;
+            color: var(--primary);
+            border-left-color: var(--primary);
+        }
+        
+        .toc-link:hover::before, .toc-link.active::before {
+            transform: translateX(3px);
+        }
+        
+        .toc-sublist {
+            list-style: none;
+            margin-top: 10px;
+            padding-left: 20px;
+        }
+        
+        .toc-sublist li {
+            margin-bottom: 8px;
+        }
+        
+        .toc-sublist .toc-link {
+            font-weight: normal;
+            padding: 8px 15px;
+            font-size: 0.95rem;
+            border-left: 2px solid #e0e0e0;
+        }
+        
+        .toc-sublist .toc-link:hover {
+            border-left-color: var(--primary);
+        }
+        
+        /* Контент */
+        .content {
+            flex: 1;
+        }
+        
+        /* Приветственная секция */
+        .welcome-section {
+            background: var(--white);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .welcome-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 150px;
+            height: 150px;
+            background: radial-gradient(circle, var(--primary) 0%, transparent 70%);
+            opacity: 0.05;
+            border-radius: 50%;
+        }
+        
+        .welcome-section h2 {
+            color: var(--secondary);
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .welcome-content {
+            display: flex;
+            gap: 30px;
+        }
+        
+        .welcome-text {
+            flex: 1;
+        }
+        
+        .welcome-text p {
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+            color: #555;
+        }
+        
+        .features-list {
+            list-style: none;
+        }
+        
+        .features-list li {
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 1.05rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: var(--transition);
+        }
+        
+        .features-list li:hover {
+            background-color: #f9f9f9;
+            padding-left: 10px;
+            border-radius: 5px;
+        }
+        
+        .features-list li:last-child {
+            border-bottom: none;
+        }
+        
+        .welcome-stats {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            min-width: 250px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: var(--white);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        /* Быстрый доступ */
+        .quick-access {
+            background: var(--white);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+        
+        .quick-access h3 {
+            color: var(--secondary);
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .topics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .topic-card {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 25px 20px;
+            text-align: center;
+            transition: var(--transition);
+            border: 1px solid #eaeaea;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .topic-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--success));
+        }
+        
+        .topic-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            border-color: var(--primary);
+            background: var(--white);
+        }
+        
+        .topic-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            display: inline-block;
+            width: 70px;
+            height: 70px;
+            line-height: 70px;
+            border-radius: 50%;
+            background: rgba(52, 152, 219, 0.1);
+        }
+        
+        .topic-card h4 {
+            color: var(--secondary);
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+        
+        .topic-card p {
+            color: #666;
+            margin-bottom: 15px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+        
+        .topic-btn {
+            display: inline-block;
+            background: var(--primary);
+            color: var(--white);
+            padding: 10px 20px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: var(--transition);
+            border: 2px solid transparent;
+        }
+        
+        .topic-btn:hover {
+            background: transparent;
+            color: var(--primary);
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(52, 152, 219, 0.3);
+        }
+        
+        /* Недавние темы */
+        .recent-topics {
+            background: var(--white);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+        
+        .recent-topics h3 {
+            color: var(--secondary);
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .recent-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .recent-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: #f8fafc;
+            border-radius: 10px;
+            transition: var(--transition);
+            border-left: 4px solid transparent;
+        }
+        
+        .recent-item:hover {
+            background: #f0f7ff;
+            transform: translateX(5px);
+            border-left-color: var(--primary);
+        }
+        
+        .recent-badge {
+            background: var(--accent);
+            color: var(--white);
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            min-width: 70px;
+            text-align: center;
+        }
+        
+        .recent-badge.HOT {
+            background: var(--accent);
+        }
+        
+        .recent-badge.NEW {
+            background: var(--success);
+        }
+        
+        .recent-badge.POPULAR {
+            background: var(--warning);
+        }
+        
+        .recent-link {
+            color: var(--secondary);
+            text-decoration: none;
+            font-weight: 500;
+            flex: 1;
+            transition: var(--transition);
+        }
+        
+        .recent-link:hover {
+            color: var(--primary);
+        }
+        
+        /* Футер */
+        .footer {
+            background: var(--secondary);
+            color: var(--white);
+            padding: 40px 0 20px;
+            border-radius: 20px 20px 0 0;
+            margin-top: 50px;
+        }
+        
+        .footer-content {
+            display: flex;
+            justify-content: center;
+            column-gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .footer-section h4 {
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+            color: var(--primary);
+        }
+        
+        .footer-section p {
+            opacity: 0.8;
+            line-height: 1.6;
+        }
+        
+        .footer-section ul {
+            list-style: none;
+        }
+        
+        .footer-section ul li {
+            margin-bottom: 10px;
+        }
+        
+        .footer-section ul li a {
+            color: #ddd;
+            text-decoration: none;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .footer-section ul li a::before {
+            content: '›';
+            font-size: 1.2rem;
+        }
+        
+        .footer-section ul li a:hover {
+            color: var(--white);
+            transform: translateX(5px);
+        }
+        
+        .footer-bottom {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            opacity: 0.7;
+        }
+        
+        /* Прогресс-индикатор */
+        .progress-info {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8fafc;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid #eaeaea;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background: #e0e0e0;
+            border-radius: 5px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--success));
+            width: 0%;
+            transition: width 1s ease;
+            border-radius: 5px;
+            position: relative;
+        }
+        
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+            background-image: linear-gradient(
+                -45deg, 
+                rgba(255, 255, 255, 0.2) 25%, 
+                transparent 25%, 
+                transparent 50%, 
+                rgba(255, 255, 255, 0.2) 50%, 
+                rgba(255, 255, 255, 0.2) 75%, 
+                transparent 75%, 
+                transparent
+            );
+            z-index: 1;
+            background-size: 20px 20px;
+            animation: move 2s linear infinite;
+            border-radius: 5px;
+        }
+        
+        @keyframes move {
+            0% {
+                background-position: 0 0;
+            }
+            100% {
+                background-position: 20px 0;
+            }
+        }
+        
+        .progress-text {
+            font-size: 0.9rem;
+            color: #666;
+            font-weight: 600;
+        }
+        
+        /* Адаптивность */
+        @media (max-width: 992px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                flex: 1;
+            }
+            
+            .toc {
+                position: static;
+            }
+            
+            .welcome-content {
+                flex-direction: column;
+            }
+            
+            .welcome-stats {
+                flex-direction: row;
+                justify-content: space-between;
+            }
+            
+            .stat-card {
+                flex: 1;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header-content {
+                text-align: center;
+            }
+            
+            .logo {
+                align-items: center;
+            }
+            
+            .search-form {
+                flex-direction: column;
+            }
+            
+            .search-btn {
+                justify-content: center;
+                margin-top: 10px;
+            }
+            
+            .topics-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .welcome-stats {
+                flex-direction: column;
+            }
+            
+            .footer-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* Дополнительные стили для улучшения UX */
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(52, 152, 219, 0.7);
+            }
+            70% {
+                box-shadow: 0 0 0 10px rgba(52, 152, 219, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(52, 152, 219, 0);
+            }
+        }
+        
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+        
+        @keyframes floating {
+            0% { transform: translate(0, 0px); }
+            50% { transform: translate(0, -10px); }
+            100% { transform: translate(0, 0px); }
+        }
+        
+        /* FAQ модальное окно */
+        .faq-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .faq-content {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+        
+        .close-faq {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .faq-item {
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .faq-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+        
+        .faq-question {
+            font-weight: 600;
+            color: var(--secondary);
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+        
+        .faq-answer {
+            color: #666;
+            line-height: 1.6;
+        }
+        
+        /* Стили для секций контента */
+        .content-section {
+            background: var(--white);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            display: none;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .content-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100px;
+            height: 100px;
+            background: radial-gradient(circle, var(--primary) 0%, transparent 70%);
+            opacity: 0.1;
+            border-radius: 50%;
+        }
+        
+        .content-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .section-header {
+            color: var(--secondary);
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--primary);
+            color: var(--white);
+            padding: 10px 20px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: var(--transition);
+            border: 2px solid transparent;
+            margin-bottom: 20px;
+        }
+        
+        .back-btn:hover {
+            background: transparent;
+            color: var(--primary);
+            border-color: var(--primary);
+            transform: translateX(-5px);
+        }
+        
+        .example-card {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-left: 4px solid var(--primary);
+        }
+        
+        .example-header {
+            color: var(--secondary);
+            margin-bottom: 15px;
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .example-code {
+            background: var(--dark);
+            color: var(--light);
+            padding: 20px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            margin-bottom: 15px;
+            overflow-x: auto;
+        }
+        
+        .example-output {
+            background: #f0f7ff;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .quiz-container {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 25px;
+        }
+        
+        .quiz-question {
+            color: var(--secondary);
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+        
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .quiz-option {
+            background: var(--white);
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid #e0e0e0;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .quiz-option:hover {
+            border-color: var(--primary);
+            transform: translateX(5px);
+        }
+        
+        .quiz-option.selected {
+            background: #e8f4fc;
+            border-color: var(--primary);
+        }
+        
+        .submit-btn {
+            background: var(--success);
+            color: var(--white);
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .submit-btn:hover {
+            background: #27ae60;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(46, 204, 113, 0.3);
+        }
+        
+        .practice-task {
+            background: #fff8e1;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-left: 4px solid var(--warning);
+        }
+        
+        .task-header {
+            color: var(--secondary);
+            margin-bottom: 15px;
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .task-description {
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+        
+        .solution-btn {
+            background: var(--warning);
+            color: var(--white);
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .solution-btn:hover {
+            background: #e67e22;
+            transform: translateY(-2px);
+        }
+        
+        .solution {
+            display: none;
+            background: #f8fafc;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .solution.active {
+            display: block;
+        }
+        
+        /* Стили для ссылок на темы */
+        .topic-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        
+        .topic-link {
+            background: var(--primary);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: var(--transition);
+            border: 2px solid transparent;
+        }
+        
+        .topic-link:hover {
+            background: transparent;
+            color: var(--primary);
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+        
+        .topic-link.secondary {
+            background: var(--secondary);
+        }
+        
+        .topic-link.secondary:hover {
+            background: transparent;
+            color: var(--secondary);
+            border-color: var(--secondary);
+        }
+        
+        .topic-link.success {
+            background: var(--success);
+        }
+        
+        .topic-link.success:hover {
+            background: transparent;
+            color: var(--success);
+            border-color: var(--success);
+        }
+        
+        .topic-link.warning {
+            background: var(--warning);
+        }
+        
+        .topic-link.warning:hover {
+            background: transparent;
+            color: var(--warning);
+            border-color: var(--warning);
+        }
+        
+        .topic-link.accent {
+            background: var(--accent);
+        }
+        
+        .topic-link.accent:hover {
+            background: transparent;
+            color: var(--accent);
+            border-color: var(--accent);
+        }
+
+        /* Новые стили для основной навигации */
+        .main-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .nav-btn {
+            background: var(--white);
+            color: var(--secondary);
+            border: none;
+            padding: 15px 30px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: 2px solid transparent;
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .nav-btn.theory {
+            border-color: #4CAF50;
+        }
+
+        .nav-btn.theory:hover {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .nav-btn.examples {
+            border-color: #2196F3;
+        }
+
+        .nav-btn.examples:hover {
+            background: #2196F3;
+            color: white;
+        }
+
+        .nav-btn.practice {
+            border-color: #FF9800;
+        }
+
+        .nav-btn.practice:hover {
+            background: #FF9800;
+            color: white;
+        }
+
+        .nav-btn.tests {
+            border-color: #F44336;
+        }
+
+        .nav-btn.tests:hover {
+            background: #F44336;
+            color: white;
+        }
+
+        .nav-btn.active {
+            color: white;
+        }
+
+        .nav-btn.theory.active {
+            background: #4CAF50;
+        }
+
+        .nav-btn.examples.active {
+            background: #2196F3;
+        }
+
+        .nav-btn.practice.active {
+            background: #FF9800;
+        }
+
+        .nav-btn.tests.active {
+            background: #F44336;
+        }
+
+        /* Стили для формы */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--secondary);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+
+        .form-input.error {
+            border-color: var(--accent);
+        }
+
+        .error-message {
+            color: var(--accent);
+            font-size: 0.9rem;
+            margin-top: 5px;
+            display: none;
+        }
+
+        /* Стили для To-Do List */
+        .todo-container {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .todo-input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .todo-input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .todo-list {
+            list-style: none;
+        }
+
+        .todo-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            background: white;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            transition: var(--transition);
+        }
+
+        .todo-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .todo-item.completed {
+            opacity: 0.7;
+            background: #f0f0f0;
+        }
+
+        .todo-item.completed .todo-text {
+            text-decoration: line-through;
+            color: #666;
+        }
+
+        .todo-checkbox {
+            margin-right: 15px;
+            width: 20px;
+            height: 20px;
+        }
+
+        .todo-text {
+            flex: 1;
+        }
+
+        .todo-delete {
+            background: var(--accent);
+            color: white;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .todo-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        /* Стили для таймера */
+        .timer-display {
+            font-size: 3rem;
+            text-align: center;
+            font-weight: bold;
+            color: var(--secondary);
+            margin: 20px 0;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border-radius: 15px;
+        }
+
+        .timer-controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="header-content">
+                <h1 class="logo">
+                    <span class="logo-icon">⚡</span>
+                    <span class="logo-text">Modern JS Guide</span>
+                    <span class="logo-subtitle">Полный справочник JavaScript</span>
+                </h1>
+                <div class="search-container">
+                    <form class="search-form" id="searchForm">
+                        <input type="text" id="searchInput" placeholder="Поиск по справочнику..." class="search-input">
+                        <button type="submit" class="search-btn">
+                            <span>🔍</span>
+                            Найти
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Навигационные кнопки -->
+                <div class="main-nav">
+                    <button class="nav-btn theory" onclick="showSection('theory')">
+                        📖 Подробные объяснения
+                    </button>
+                    <button class="nav-btn examples" onclick="showSection('examples')">
+                        💻 Интерактивные примеры
+                    </button>
+                    <button class="nav-btn practice" onclick="showSection('practice')">
+                        🎯 Практические задания
+                    </button>
+                    <button class="nav-btn tests" onclick="showSection('tests')">
+                        📝 Тесты (10 вопросов)
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <aside class="sidebar">
+                <nav class="toc">
+                    <h3 class="toc-title">📚 Содержание</h3>
+                    <ul class="toc-list">
+                        <li class="toc-item">
+                            <a href="#basics" class="toc-link active">Основы JavaScript</a>
+                            <ul class="toc-sublist">
+                                <li><a href="variables.html" class="toc-link">Переменные и типы данных</a></li>
+                                <li><a href="operators.html" class="toc-link">Операторы</a></li>
+                                <li><a href="functions.html" class="toc-link">Функции</a></li>
+                                <li><a href="conditionals.html" class="toc-link">Условные конструкции</a></li>
+                                <li><a href="loops.html" class="toc-link">Циклы</a></li>
+                            </ul>
+                        </li>
+                        <li class="toc-item">
+                            <a href="#objects" class="toc-link">Объекты и структуры данных</a>
+                            <ul class="toc-sublist">
+                                <li><a href="objects.html" class="toc-link">Объекты</a></li>
+                                <li><a href="arrays.html" class="toc-link">Массивы</a></li>
+                                <li><a href="classes.html" class="toc-link">Классы</a></li>
+                            </ul>
+                        </li>
+                        <li class="toc-item">
+                            <a href="#dom" class="toc-link">Работа с DOM</a>
+                            <ul class="toc-sublist">
+                                <li><a href="dom.html" class="toc-link">DOM Manipulation</a></li>
+                                <li><a href="events.html" class="toc-link">События</a></li>
+                                <li><a href="forms.html" class="toc-link">Формы</a></li>
+                                <li><a href="onclick.html" class="toc-link">Обработчик onclick</a></li>
+                            </ul>
+                        </li>
+                        <li class="toc-item">
+                            <a href="#advanced" class="toc-link">Продвинутые темы</a>
+                            <ul class="toc-sublist">
+                                <li><a href="async.html" class="toc-link">Асинхронность</a></li>
+                                <li><a href="es6.html" class="toc-link">ES6+ Фичи</a></li>
+                                <li><a href="modules.html" class="toc-link">Модули</a></li>
+                                <li><a href="error-handling.html" class="toc-link">Обработка ошибок</a></li>
+                            </ul>
+                        </li>
+                    </ul>
+                </nav>
+            </aside>
+
+            <div class="content">
+                <!-- Основной контент -->
+                <div id="main-content">
+                    <!-- Приветственная секция -->
+                    <section class="welcome-section" id="main-welcome">
+                        <h2>Добро пожаловать в Modern JS Guide! 🎉</h2>
+                        <div class="welcome-content">
+                            <div class="welcome-text">
+                                <p>Этот справочник поможет вам освоить JavaScript от основ до продвинутых концепций. Каждая тема содержит:</p>
+                                <ul class="features-list">
+                                    <li>
+                                        <a href="#" onclick="showSection('theory'); return false;" style="text-decoration:none; color:inherit; display:flex; align-items:center; gap:10px; width:100%;">
+                                            📖 Подробные объяснения с примерами
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="#" onclick="showSection('examples'); return false;" style="text-decoration:none; color:inherit; display:flex; align-items:center; gap:10px; width:100%;">
+                                            💻 Интерактивные примеры кода
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="#" onclick="showSection('practice'); return false;" style="text-decoration:none; color:inherit; display:flex; align-items:center; gap:10px; width:100%;">
+                                            🎯 Практические задания
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="#" onclick="showSection('tests'); return false;" style="text-decoration:none; color:inherit; display:flex; align-items:center; gap:10px; width:100%;">
+                                            📝 Тесты для проверки знаний (10 вопросов)
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="welcome-stats">
+                                <div class="stat-card">
+                                    <div class="stat-number">15+</div>
+                                    <div class="stat-label">Тем</div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-number">100+</div>
+                                    <div class="stat-label">Примеров</div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-number">150+</div>
+                                    <div class="stat-label">Вопросов</div>
+                                </div>
+                                <div class="progress-info" id="progressIndicator">
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" id="progressFill"></div>
+                                    </div>
+                                    <div class="progress-text">Ваш прогресс: <span id="progressPercent">0%</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Быстрый доступ -->
+                    <section class="quick-access">
+                        <h3>🚀 Начните изучение</h3>
+                        <div class="topics-grid">
+                            <div class="topic-card">
+                                <div class="topic-icon">📦</div>
+                                <h4>Переменные и типы</h4>
+                                <p>Изучите основы: let, const, типы данных</p>
+                                <a href="variables.html" class="topic-btn">Начать изучение</a>
+                            </div>
+                            <div class="topic-card">
+                                <div class="topic-icon">⚙️</div>
+                                <h4>Функции</h4>
+                                <p>Function Declaration, стрелочные функции, замыкания</p>
+                                <a href="functions.html" class="topic-btn">Начать изучение</a>
+                            </div>
+                            <div class="topic-card">
+                                <div class="topic-icon">🔧</div>
+                                <h4>Объекты и массивы</h4>
+                                <p>Работа с объектами, методы массивов, деструктуризация</p>
+                                <a href="objects.html" class="topic-btn">Начать изучение</a>
+                            </div>
+                            <div class="topic-card">
+                                <div class="topic-icon">🌐</div>
+                                <h4>DOM Manipulation</h4>
+                                <p>Работа с DOM, создание и изменение элементов</p>
+                                <a href="dom.html" class="topic-btn">Начать изучение</a>
+                            </div>
+                            <div class="topic-card">
+                                <div class="topic-icon">🎯</div>
+                                <h4>Обработчик onclick</h4>
+                                <p>Обработка кликов, inline обработчики, addEventListener</p>
+                                <a href="onclick.html" class="topic-btn">Начать изучение</a>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Недавние темы -->
+                    <section class="recent-topics">
+                        <h3>🆕 Популярные темы</h3>
+                        <div class="recent-list">
+                            <div class="recent-item">
+                                <span class="recent-badge HOT">HOT</span>
+                                <a href="async.html" class="recent-link">Асинхронность: Promise, async/await</a>
+                            </div>
+                            <div class="recent-item">
+                                <span class="recent-badge NEW">NEW</span>
+                                <a href="es6.html" class="recent-link">ES6+ Современные возможности JavaScript</a>
+                            </div>
+                            <div class="recent-item">
+                                <span class="recent-badge POPULAR">POPULAR</span>
+                                <a href="functions.html" class="recent-link">Функции и замыкания</a>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Секция теории -->
+                <div id="theory-section" class="content-section" style="display: none;">
+                    <a href="#" onclick="showSection('main'); return false;" class="back-btn">← Назад к главной</a>
+                    <h2 class="section-header">📖 Подробные объяснения с примерами</h2>
+                    
+                    <p>Выберите тему для просмотра подробных объяснений с примерами:</p>
+                    
+                    <div class="topic-links">
+                        <a href="#" onclick="showExample('variables-example'); return false;" class="topic-link">📦 Переменные и типы данных</a>
+                        <a href="#" onclick="showExample('functions-example'); return false;" class="topic-link">⚙️ Функции</a>
+                        <a href="#" onclick="showExample('arrays-example'); return false;" class="topic-link">🔧 Массивы</a>
+                        <a href="#" onclick="showExample('objects-example'); return false;" class="topic-link">🏷️ Объекты</a>
+                        <a href="#" onclick="showExample('dom-example'); return false;" class="topic-link secondary">🌐 DOM Manipulation</a>
+                        <a href="#" onclick="showExample('events-example'); return false;" class="topic-link secondary">🎯 События</a>
+                        <a href="#" onclick="showExample('async-example'); return false;" class="topic-link success">⏱️ Асинхронность</a>
+                        <a href="#" onclick="showExample('classes-example'); return false;" class="topic-link success">🏛️ Классы</a>
+                    </div>
+                    
+                    <!-- Пример переменных -->
+                    <div id="variables-example" class="example-card" style="display: none;">
+                        <h3 class="example-header">📦 Переменные и типы данных</h3>
+                        <p>Переменные используются для хранения данных. В JavaScript есть три способа объявления переменных:</p>
+                        
+                        <div class="example-code">
+// var - устаревший способ (не рекомендуется)
+var oldWay = "устарело";
+
+// let - для переменных, которые можно изменять
+let counter = 0;
+counter = 1; // можно изменить
+counter = 2; // можно изменить снова
+
+// const - для констант (значение нельзя изменить)
+const PI = 3.14159;
+// PI = 3.14; // Ошибка! Константу нельзя изменить
+
+// Типы данных
+let string = "Привет, мир!"; // строка
+let number = 42; // число
+let boolean = true; // булево значение
+let array = [1, 2, 3]; // массив
+let object = { name: "Иван", age: 30 }; // объект
+let nullValue = null; // null
+let undefinedValue; // undefined
+
+console.log(typeof string); // "string"
+console.log(typeof number); // "number"
+console.log(typeof boolean); // "boolean"
+console.log(typeof array); // "object"
+console.log(typeof object); // "object"
+console.log(typeof nullValue); // "object" (специфика JavaScript)
+console.log(typeof undefinedValue); // "undefined"
+                        </div>
+                    </div>
+                    
+                    <!-- Пример функций -->
+                    <div id="functions-example" class="example-card" style="display: none;">
+                        <h3 class="example-header">⚙️ Функции</h3>
+                        <p>Функции - это основные строительные блоки JavaScript. Они позволяют инкапсулировать логику и повторно использовать код.</p>
+                        
+                        <div class="example-code">
+// Function Declaration
+function greet(name) {
+    return `Привет, ${name}!`;
+}
+
+// Function Expression
+const sayGoodbye = function(name) {
+    return `До свидания, ${name}!`;
+};
+
+// Стрелочная функция (ES6+)
+const calculateSum = (a, b) => a + b;
+
+// Функция с параметрами по умолчанию
+function createUser(name, age = 18) {
+    return { name, age };
+}
+
+// Функция с остаточными параметрами
+function sumAll(...numbers) {
+    return numbers.reduce((total, num) => total + num, 0);
+}
+
+// Использование функций
+console.log(greet("Анна")); // Привет, Анна!
+console.log(sayGoodbye("Иван")); // До свидания, Иван!
+console.log(calculateSum(5, 3)); // 8
+console.log(createUser("Мария")); // {name: "Мария", age: 18}
+console.log(sumAll(1, 2, 3, 4, 5)); // 15
+                        </div>
+                    </div>
+                    
+                    <!-- Пример массивов -->
+                    <div id="arrays-example" class="example-card" style="display: none;">
+                        <h3 class="example-header">🔧 Массивы и методы работы с ними</h3>
+                        <p>Массивы используются для хранения упорядоченных коллекций данных. ES6+ предоставляет множество полезных методов.</p>
+                        
+                        <div class="example-code">
+// Создание массива
+const numbers = [1, 2, 3, 4, 5];
+const fruits = ["Яблоко", "Банан", "Апельсин"];
+
+// Метод map() - преобразование каждого элемента
+const doubled = numbers.map(n => n * 2);
+console.log(doubled); // [2, 4, 6, 8, 10]
+
+// Метод filter() - фильтрация элементов
+const evenNumbers = numbers.filter(n => n % 2 === 0);
+console.log(evenNumbers); // [2, 4]
+
+// Метод reduce() - свертка массива в одно значение
+const sum = numbers.reduce((total, n) => total + n, 0);
+console.log(sum); // 15
+
+// Метод forEach() - перебор элементов
+fruits.forEach((fruit, index) => {
+    console.log(`${index}: ${fruit}`);
+});
+
+// Деструктуризация массива
+const [first, second, ...rest] = numbers;
+console.log(first); // 1
+console.log(second); // 2
+console.log(rest); // [3, 4, 5]
+
+// Spread оператор
+const moreNumbers = [...numbers, 6, 7, 8];
+console.log(moreNumbers); // [1, 2, 3, 4, 5, 6, 7, 8]
+                        </div>
+                    </div>
+                    
+                    <!-- Пример объектов -->
+                    <div id="objects-example" class="example-card" style="display: none;">
+                        <h3 class="example-header">🏷️ Объекты и работа с ними</h3>
+                        <p>Объекты используются для хранения коллекций данных в формате ключ-значение.</p>
+                        
+                        <div class="example-code">
+// Создание объекта
+const person = {
+    name: "Иван",
+    age: 30,
+    city: "Москва",
+    greet: function() {
+        return `Привет, меня зовут ${this.name}`;
+    }
+};
+
+// Доступ к свойствам
+console.log(person.name); // Иван
+console.log(person['age']); // 30
+console.log(person.greet()); // Привет, меня зовут Иван
+
+// Добавление новых свойств
+person.email = "ivan@example.com";
+person.sayHello = () => "Привет!";
+
+// Деструктуризация объекта
+const { name, age, city } = person;
+console.log(name, age, city); // Иван 30 Москва
+
+// Spread оператор для объектов
+const updatedPerson = {
+    ...person,
+    age: 31,
+    profession: "Разработчик"
+};
+
+// Object.keys(), Object.values(), Object.entries()
+console.log(Object.keys(person)); // ["name", "age", "city", "greet", "email", "sayHello"]
+console.log(Object.values(person)); // ["Иван", 30, "Москва", function..., "ivan@example.com", function...]
+console.log(Object.entries(person)); // Массив пар [ключ, значение]
+                        </div>
+                    </div>
+                    
+                    <!-- Пример DOM -->
+                    <div id="dom-example" class="example-card" style="display: none;">
+                        <h3 class="example-header">🌐 DOM Manipulation</h3>
+                        <p>DOM (Document Object Model) - это представление HTML документа в виде дерева объектов.</p>
+                        
+                        <div class="example-code">
+// Получение элементов
+const header = document.getElementById('header');
+const buttons = document.querySelectorAll('.btn');
+const container = document.querySelector('.container');
+
+// Создание нового элемента
+const newDiv = document.createElement('div');
+newDiv.textContent = 'Новый элемент';
+newDiv.className = 'my-class';
+newDiv.style.color = 'blue';
+newDiv.style.padding = '10px';
+
+// Добавление элемента в DOM
+document.body.appendChild(newDiv);
+
+// Изменение контента элемента
+header.textContent = 'Новый заголовок';
+header.innerHTML = '<span>HTML контент</span>';
+
+// Добавление/удаление классов
+header.classList.add('active');
+header.classList.remove('inactive');
+header.classList.toggle('visible');
+
+// Удаление элемента
+if (newDiv.parentNode) {
+    newDiv.parentNode.removeChild(newDiv);
+}
+
+// Работа с атрибутами
+const link = document.querySelector('a');
+console.log(link.getAttribute('href'));
+link.setAttribute('target', '_blank');
+link.removeAttribute('title');
+                        </div>
+                    </div>
+                    
+                    <!-- Пример событий -->
+                    <div id="events-example" class="example-card" style="display: none;">
+                        <h3 class="example-header">🎯 Обработка событий</h3>
+                        <p>События позволяют JavaScript реагировать на действия пользователя.</p>
+                        
+                        <div class="example-code">
+// Получаем элемент кнопки
+const button = document.getElementById('myButton');
+
+// Способ 1: inline обработчик (не рекомендуется)
+// &lt;button onclick="handleClick()"&gt;Нажми меня&lt;/button&gt;
+
+// Способ 2: свойство onclick
+button.onclick = function() {
+    console.log('Кнопка нажата!');
+    this.style.backgroundColor = 'red';
+};
+
+// Способ 3: addEventListener (рекомендуется)
+button.addEventListener('click', function(event) {
+    console.log('Кнопка нажата через addEventListener!');
+    console.log('Координаты клика:', event.clientX, event.clientY);
+});
+
+// Несколько обработчиков для одного события
+button.addEventListener('click', function() {
+    console.log('Второй обработчик');
+});
+
+// События мыши
+button.addEventListener('mouseover', () => {
+    button.style.transform = 'scale(1.1)';
+});
+
+button.addEventListener('mouseout', () => {
+    button.style.transform = 'scale(1)';
+});
+
+// События клавиатуры
+document.addEventListener('keydown', (event) => {
+    console.log(`Нажата клавиша: ${event.key}`);
+    if (event.key === 'Escape') {
+        console.log('Нажат Escape');
+    }
+});
+
+// События формы
+const form = document.getElementById('myForm');
+form.addEventListener('submit', (event) => {
+    event.preventDefault(); // Отменяем стандартную отправку формы
+    console.log('Форма отправлена!');
+});
+                        </div>
+                    </div>
+                    
+                    <!-- Пример асинхронности -->
+                    <div id="async-example" class="example-card" style="display: none;">
+                        <h3 class="example-header">⏱️ Асинхронность: Promise и async/await</h3>
+                        <p>Асинхронный код позволяет выполнять операции без блокировки основного потока.</p>
+                        
+                        <div class="example-code">
+// Создание Promise
+const fetchData = new Promise((resolve, reject) => {
+    setTimeout(() => {
+        const success = Math.random() > 0.5;
+        if (success) {
+            resolve({ data: 'Данные получены успешно!' });
+        } else {
+            reject(new Error('Ошибка получения данных'));
+        }
+    }, 1000);
+});
+
+// Использование Promise с then/catch
+fetchData
+    .then(response => {
+        console.log('Успех:', response.data);
+        return response.data;
+    })
+    .then(data => {
+        console.log('Обработанные данные:', data.toUpperCase());
+    })
+    .catch(error => {
+        console.error('Ошибка:', error.message);
+    })
+    .finally(() => {
+        console.log('Завершено (выполнится всегда)');
+    });
+
+// Async/await
+async function getUserData() {
+    try {
+        console.log('Начало загрузки данных...');
+        const response = await fetchData;
+        console.log('Данные загружены:', response.data);
+        return response.data;
+    } catch (error) {
+        console.error('Произошла ошибка:', error.message);
+        throw error;
+    }
+}
+
+// Использование async функции
+getUserData().then(data => {
+    console.log('Финальный результат:', data);
+});
+
+// Promise.all - выполнение нескольких промисов параллельно
+const promise1 = Promise.resolve('Результат 1');
+const promise2 = new Promise(resolve => setTimeout(() => resolve('Результат 2'), 500));
+const promise3 = fetch('https://api.example.com/data');
+
+Promise.all([promise1, promise2, promise3])
+    .then(results => {
+        console.log('Все промисы выполнены:', results);
+    })
+    .catch(error => {
+        console.error('Один из промисов завершился ошибкой:', error);
+    });
+                        </div>
+                    </div>
+                    
+                    <!-- Пример классов -->
+                    <div id="classes-example" class="example-card" style="display: none;">
+                        <h3 class="example-header">🏛️ Классы ES6+</h3>
+                        <p>Классы в JavaScript - это синтаксический сахар над прототипным наследованием.</p>
+                        
+                        <div class="example-code">
+// Базовый класс
+class Animal {
+    constructor(name, age) {
+        this.name = name;
+        this.age = age;
+    }
+    
+    // Метод экземпляра
+    speak() {
+        return `${this.name} издает звук`;
+    }
+    
+    // Статический метод
+    static isAnimal(obj) {
+        return obj instanceof Animal;
+    }
+    
+    // Геттер
+    get description() {
+        return `${this.name}, возраст: ${this.age}`;
+    }
+    
+    // Сеттер
+    set nickname(value) {
+        this._nickname = value;
+    }
+    
+    get nickname() {
+        return this._nickname || 'Без nickname';
+    }
+}
+
+// Наследование
+class Dog extends Animal {
+    constructor(name, age, breed) {
+        super(name, age); // Вызов конструктора родителя
+        this.breed = breed;
+    }
+    
+    // Переопределение метода
+    speak() {
+        return `${this.name} гавкает: Гав-гав!`;
+    }
+    
+    // Новый метод
+    fetch() {
+        return `${this.name} приносит палку`;
+    }
+}
+
+// Использование классов
+const animal = new Animal('Зверь', 5);
+console.log(animal.speak()); // Зверь издает звук
+console.log(animal.description); // Зверь, возраст: 5
+
+const dog = new Dog('Барсик', 3, 'Лабрадор');
+console.log(dog.speak()); // Барсик гавкает: Гав-гав!
+console.log(dog.fetch()); // Барсик приносит палку
+console.log(dog.description); // Барсик, возраст: 3
+
+// Проверка типа
+console.log(Animal.isAnimal(dog)); // true
+console.log(dog instanceof Animal); // true
+console.log(dog instanceof Dog); // true
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Секция интерактивных примеров -->
+                <div id="examples-section" class="content-section" style="display: none;">
+                    <a href="#" onclick="showSection('main'); return false;" class="back-btn">← Назад к главной</a>
+                    <h2 class="section-header">💻 Интерактивные примеры кода</h2>
+                    
+                    <p>Выберите интерактивный пример для работы:</p>
+                    
+                    <div class="topic-links">
+                        <a href="#" onclick="showInteractive('calc-interactive'); return false;" class="topic-link">🧮 Калькулятор</a>
+                        <a href="#" onclick="showInteractive('dom-interactive'); return false;" class="topic-link">🌐 DOM Манипуляции</a>
+                        <a href="#" onclick="showInteractive('array-interactive'); return false;" class="topic-link secondary">🔧 Работа с массивами</a>
+                        <a href="#" onclick="showInteractive('timer-interactive'); return false;" class="topic-link secondary">⏱️ Таймер</a>
+                        <a href="#" onclick="showInteractive('form-interactive'); return false;" class="topic-link success">📝 Форма с валидацией</a>
+                    </div>
+                    
+                    <!-- Интерактивный калькулятор -->
+                    <div id="calc-interactive" class="example-card" style="display: none;">
+                        <h3 class="example-header">🧮 Интерактивный калькулятор</h3>
+                        <p>Редактируйте код и нажимайте "Выполнить" чтобы увидеть результат:</p>
+                        
+                        <div class="example-code" id="calculator-code" contenteditable="true" spellcheck="false">
+// Измените значения и операторы
+const a = 15;
+const b = 3;
+
+// Выберите операцию: +, -, *, /, %, **
+const operator = '*';
+
+let result;
+switch(operator) {
+    case '+':
+        result = a + b;
+        break;
+    case '-':
+        result = a - b;
+        break;
+    case '*':
+        result = a * b;
+        break;
+    case '/':
+        result = a / b;
+        break;
+    case '%':
+        result = a % b;
+        break;
+    case '**':
+        result = a ** b;
+        break;
+    default:
+        result = 'Неизвестная операция';
+}
+
+console.log(`${a} ${operator} ${b} = ${result}`);
+console.log(`Тип результата: ${typeof result}`);
+                        </div>
+                        
+                        <button onclick="runCalculator()" class="submit-btn" style="margin-top: 15px;">▶️ Выполнить код</button>
+                        
+                        <div class="example-output" id="calculator-output">
+                            <strong>Результат выполнения:</strong><br>
+                            Ожидание выполнения...
+                        </div>
+                    </div>
+                    
+                    <!-- Интерактивные DOM манипуляции -->
+                    <div id="dom-interactive" class="example-card" style="display: none;">
+                        <h3 class="example-header">🌐 Интерактивные DOM манипуляции</h3>
+                        <p>Создавайте и изменяйте элементы на странице:</p>
+                        
+                        <div id="dom-playground" style="border: 1px solid #ddd; padding: 20px; margin-bottom: 20px; min-height: 100px; background: #f9f9f9; border-radius: 8px;">
+                            <p>Здесь будут появляться созданные элементы</p>
+                        </div>
+                        
+                        <div class="example-code" id="dom-code" contenteditable="true" spellcheck="false">
+// Настройте параметры элемента
+const elementType = 'button'; // Можете изменить на: div, p, span, h1-h6
+const text = 'Нажми меня!';
+const color = '#3498db';
+const fontSize = '16px';
+const padding = '10px 20px';
+const margin = '10px';
+
+// Создаем элемент
+const element = document.createElement(elementType);
+element.textContent = text;
+element.style.color = 'white';
+element.style.backgroundColor = color;
+element.style.fontSize = fontSize;
+element.style.padding = padding;
+element.style.margin = margin;
+element.style.border = 'none';
+element.style.borderRadius = '5px';
+element.style.cursor = 'pointer';
+
+// Добавляем обработчик события
+element.addEventListener('click', function() {
+    this.textContent = 'Нажато! ' + new Date().toLocaleTimeString();
+    this.style.backgroundColor = '#e74c3c';
+});
+
+// Добавляем элемент на страницу
+document.getElementById('dom-playground').appendChild(element);
+
+console.log(`Создан элемент: ${elementType} с текстом "${text}"`);
+                        </div>
+                        
+                        <button onclick="runDOMExample()" class="submit-btn" style="margin-top: 15px;">▶️ Выполнить код</button>
+                        <button onclick="clearDOMPlayground()" class="solution-btn" style="margin-left: 10px;">🗑️ Очистить</button>
+                    </div>
+                    
+                    <!-- Интерактивная работа с массивами -->
+                    <div id="array-interactive" class="example-card" style="display: none;">
+                        <h3 class="example-header">🔧 Интерактивная работа с массивами</h3>
+                        <p>Попробуйте различные методы работы с массивами:</p>
+                        
+                        <div class="example-code" id="array-code" contenteditable="true" spellcheck="false">
+// Начальный массив
+const numbers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+
+// Выберите операцию (измените true/false):
+const useMap = true;
+const useFilter = true;
+const useReduce = true;
+const useFind = false;
+
+let result = [...numbers];
+
+if (useMap) {
+    // Умножаем каждый элемент на 2
+    result = result.map(num => num * 2);
+    console.log('После map (x2):', result);
+}
+
+if (useFilter) {
+    // Оставляем только четные числа
+    result = result.filter(num => num % 2 === 0);
+    console.log('После filter (четные):', result);
+}
+
+if (useReduce) {
+    // Суммируем все элементы
+    const sum = result.reduce((total, num) => total + num, 0);
+    console.log('Сумма (reduce):', sum);
+}
+
+if (useFind) {
+    // Находим первый элемент больше 10
+    const found = numbers.find(num => num > 10);
+    console.log('Первый элемент > 10:', found);
+}
+
+// Дополнительные операции
+console.log('Исходный массив:', numbers);
+console.log('Результат:', result);
+console.log('Длина результата:', result.length);
+console.log('Обратный порядок:', [...result].reverse());
+                        </div>
+                        
+                        <button onclick="runArrayExample()" class="submit-btn" style="margin-top: 15px;">▶️ Выполнить код</button>
+                    </div>
+                    
+                    <!-- Интерактивный таймер -->
+                    <div id="timer-interactive" class="example-card" style="display: none;">
+                        <h3 class="example-header">⏱️ Интерактивный таймер</h3>
+                        <p>Создайте и управляйте таймером:</p>
+                        
+                        <div id="timer-display" class="timer-display">
+                            00:00
+                        </div>
+                        
+                        <div class="example-code" id="timer-code" contenteditable="true" spellcheck="false">
+let timerInterval;
+let seconds = 0;
+
+function startTimer() {
+    timerInterval = setInterval(() => {
+        seconds++;
+        updateTimerDisplay();
+    }, 1000);
+}
+
+function stopTimer() {
+    clearInterval(timerInterval);
+}
+
+function resetTimer() {
+    clearInterval(timerInterval);
+    seconds = 0;
+    updateTimerDisplay();
+}
+
+function updateTimerDisplay() {
+    const minutes = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    const display = `${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    document.getElementById('timer-display').textContent = display;
+    console.log(`Таймер: ${display}`);
+}
+
+// Тестовый запуск
+console.log('Таймер готов к использованию!');
+console.log('Используйте функции: startTimer(), stopTimer(), resetTimer()');
+                        </div>
+                        
+                        <div class="timer-controls">
+                            <button onclick="startTimer()" class="submit-btn">▶️ Старт</button>
+                            <button onclick="stopTimer()" class="solution-btn">⏸️ Стоп</button>
+                            <button onclick="resetTimer()" class="topic-btn secondary">🔄 Сброс</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Форма с валидацией -->
+                    <div id="form-interactive" class="example-card" style="display: none;">
+                        <h3 class="example-header">📝 Форма с валидацией</h3>
+                        <p>Проверьте валидацию формы:</p>
+                        
+                        <div id="form-container" class="form-container">
+                            <form id="validationForm">
+                                <div class="form-group">
+                                    <label class="form-label" for="name">Имя:</label>
+                                    <input type="text" id="name" class="form-input" placeholder="Введите ваше имя">
+                                    <div class="error-message" id="nameError"></div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label" for="email">Email:</label>
+                                    <input type="email" id="email" class="form-input" placeholder="example@mail.com">
+                                    <div class="error-message" id="emailError"></div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label" for="password">Пароль:</label>
+                                    <input type="password" id="password" class="form-input" placeholder="Минимум 6 символов">
+                                    <div class="error-message" id="passwordError"></div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label" for="age">Возраст:</label>
+                                    <input type="number" id="age" class="form-input" placeholder="От 18 до 100">
+                                    <div class="error-message" id="ageError"></div>
+                                </div>
+                                
+                                <button type="button" onclick="validateForm()" class="submit-btn">✅ Проверить форму</button>
+                            </form>
+                            
+                            <div id="form-result" class="example-output" style="margin-top: 20px; display: none;">
+                                <strong>Результат валидации:</strong><br>
+                                Ожидание проверки...
+                            </div>
+                        </div>
+                        
+                        <div class="example-code" id="form-validation-code" contenteditable="true" spellcheck="false">
+// Функция валидации формы
+function validateForm() {
+    // Сброс предыдущих ошибок
+    resetErrors();
+    
+    // Получаем значения полей
+    const name = document.getElementById('name').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    const age = parseInt(document.getElementById('age').value);
+    
+    let isValid = true;
+    
+    // Валидация имени
+    if (name.length < 2) {
+        showError('nameError', 'Имя должно содержать минимум 2 символа');
+        isValid = false;
+    }
+    
+    // Валидация email
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+        showError('emailError', 'Введите корректный email');
+        isValid = false;
+    }
+    
+    // Валидация пароля
+    if (password.length < 6) {
+        showError('passwordError', 'Пароль должен содержать минимум 6 символов');
+        isValid = false;
+    }
+    
+    // Валидация возраста
+    if (isNaN(age) || age < 18 || age > 100) {
+        showError('ageError', 'Возраст должен быть от 18 до 100 лет');
+        isValid = false;
+    }
+    
+    // Вывод результата
+    const resultDiv = document.getElementById('form-result');
+    if (isValid) {
+        resultDiv.innerHTML = `
+            <strong>✅ Форма прошла валидацию!</strong><br>
+            <strong>Имя:</strong> ${name}<br>
+            <strong>Email:</strong> ${email}<br>
+            <strong>Возраст:</strong> ${age}<br>
+            <strong>Длина пароля:</strong> ${password.length} символов
+        `;
+        resultDiv.style.display = 'block';
+    } else {
+        resultDiv.innerHTML = '<strong>❌ Исправьте ошибки в форме</strong>';
+        resultDiv.style.display = 'block';
+    }
+}
+
+// Вспомогательные функции
+function showError(elementId, message) {
+    const errorElement = document.getElementById(elementId);
+    errorElement.textContent = message;
+    errorElement.style.display = 'block';
+    document.getElementById(elementId.replace('Error', '')).classList.add('error');
+}
+
+function resetErrors() {
+    const errors = document.querySelectorAll('.error-message');
+    errors.forEach(error => {
+        error.style.display = 'none';
+    });
+    
+    const inputs = document.querySelectorAll('.form-input');
+    inputs.forEach(input => {
+        input.classList.remove('error');
+    });
+    
+    document.getElementById('form-result').style.display = 'none';
+}
+
+// Пример использования
+console.log('Форма готова к валидации!');
+console.log('Используйте функцию validateForm() для проверки');
+                        </div>
+                        
+                        <button onclick="runFormValidation()" class="submit-btn" style="margin-top: 15px;">▶️ Выполнить код валидации</button>
+                    </div>
+                </div>
+
+                <!-- Секция практических заданий -->
+                <div id="practice-section" class="content-section" style="display: none;">
+                    <a href="#" onclick="showSection('main'); return false;" class="back-btn">← Назад к главной</a>
+                    <h2 class="section-header">🎯 Практические задания</h2>
+                    
+                    <p>Выберите практическое задание для решения:</p>
+                    
+                    <div class="topic-links">
+                        <a href="#" onclick="showPractice('bmi-task'); return false;" class="topic-link">⚖️ Калькулятор ИМТ</a>
+                        <a href="#" onclick="showPractice('students-task'); return false;" class="topic-link">👨‍🎓 Фильтрация студентов</a>
+                        <a href="#" onclick="showPractice('timer-task'); return false;" class="topic-link secondary">⏱️ Таймер</a>
+                        <a href="#" onclick="showPractice('todo-task'); return false;" class="topic-link secondary">✅ To-Do List</a>
+                        <a href="#" onclick="showPractice('quiz-task'); return false;" class="topic-link success">❓ Викторина</a>
+                    </div>
+                    
+                    <!-- Задание калькулятор ИМТ -->
+                    <div id="bmi-task" class="practice-task" style="display: none;">
+                        <h3 class="task-header">⚖️ Задание 1: Калькулятор индекса массы тела (ИМТ)</h3>
+                        <div class="task-description">
+                            Напишите функцию, которая рассчитывает индекс массы тела (ИМТ) по формуле: <strong>ИМТ = вес / (рост * рост)</strong><br>
+                            Рост указывается в метрах, вес - в килограммах.<br>
+                            Функция должна возвращать не только значение ИМТ, но и категорию:
+                            <ul style="margin-left: 20px; margin-top: 10px;">
+                                <li>ИМТ &lt; 18.5: "Недостаточный вес"</li>
+                                <li>ИМТ 18.5-24.9: "Нормальный вес"</li>
+                                <li>ИМТ 25-29.9: "Избыточный вес"</li>
+                                <li>ИМТ ≥ 30: "Ожирение"</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="example-code" id="bmi-code" contenteditable="true" spellcheck="false">
+// Ваше решение
+function calculateBMI(weight, height) {
+    // Рассчитайте ИМТ здесь
+    // Определите категорию
+    // Верните объект с результатами
+}
+
+// Пример использования
+const result = calculateBMI(70, 1.75);
+console.log(`ИМТ: ${result.bmi}, Категория: ${result.category}`);
+                        </div>
+                        
+                        <button onclick="showSolution('bmi-solution')" class="solution-btn">Показать решение</button>
+                        
+                        <div id="bmi-solution" class="solution">
+                            <strong>Решение:</strong>
+                            <div class="example-code">
+function calculateBMI(weight, height) {
+    const bmi = weight / (height * height);
+    let category;
+    
+    if (bmi < 18.5) {
+        category = "Недостаточный вес";
+    } else if (bmi >= 18.5 && bmi < 25) {
+        category = "Нормальный вес";
+    } else if (bmi >= 25 && bmi < 30) {
+        category = "Избыточный вес";
+    } else {
+        category = "Ожирение";
+    }
+    
+    return {
+        bmi: bmi.toFixed(2),
+        category: category
+    };
+}
+
+// Тестируем функцию
+console.log(calculateBMI(70, 1.75)); // {bmi: "22.86", category: "Нормальный вес"}
+console.log(calculateBMI(90, 1.80)); // {bmi: "27.78", category: "Избыточный вес"}
+console.log(calculateBMI(50, 1.65)); // {bmi: "18.37", category: "Недостаточный вес"}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Задание фильтрация студентов -->
+                    <div id="students-task" class="practice-task" style="display: none;">
+                        <h3 class="task-header">👨‍🎓 Задание 2: Фильтрация массива объектов</h3>
+                        <div class="task-description">
+                            Дан массив объектов с информацией о студентах. Напишите функцию, которая:
+                            <ol style="margin-left: 20px; margin-top: 10px;">
+                                <li>Фильтрует студентов с оценкой выше заданного порога</li>
+                                <li>Сортирует отфильтрованных студентов по имени в алфавитном порядке</li>
+                                <li>Возвращает массив строк в формате: "Имя Фамилия: Оценка"</li>
+                            </ol>
+                        </div>
+                        
+                        <div class="example-code" id="students-code" contenteditable="true" spellcheck="false">
+const students = [
+    { firstName: "Анна", lastName: "Иванова", grade: 85 },
+    { firstName: "Иван", lastName: "Петров", grade: 92 },
+    { firstName: "Мария", lastName: "Сидорова", grade: 78 },
+    { firstName: "Алексей", lastName: "Смирнов", grade: 88 },
+    { firstName: "Елена", lastName: "Кузнецова", grade: 95 }
+];
+
+function filterAndSortStudents(studentsArray, minGrade) {
+    // Ваше решение здесь
+}
+
+// Пример использования
+const result = filterAndSortStudents(students, 85);
+console.log(result);
+                        </div>
+                        
+                        <button onclick="showSolution('students-solution')" class="solution-btn">Показать решение</button>
+                        
+                        <div id="students-solution" class="solution">
+                            <strong>Решение:</strong>
+                            <div class="example-code">
+function filterAndSortStudents(studentsArray, minGrade) {
+    return studentsArray
+        .filter(student => student.grade >= minGrade)
+        .sort((a, b) => a.firstName.localeCompare(b.firstName))
+        .map(student => `${student.firstName} ${student.lastName}: ${student.grade}`);
+}
+
+// Тестируем функцию
+const students = [
+    { firstName: "Анна", lastName: "Иванова", grade: 85 },
+    { firstName: "Иван", lastName: "Петров", grade: 92 },
+    { firstName: "Мария", lastName: "Сидорова", grade: 78 },
+    { firstName: "Алексей", lastName: "Смирнов", grade: 88 },
+    { firstName: "Елена", lastName: "Кузнецова", grade: 95 }
+];
+
+console.log(filterAndSortStudents(students, 85));
+// ["Алексей Смирнов: 88", "Анна Иванова: 85", "Елена Кузнецова: 95", "Иван Петров: 92"]
+
+console.log(filterAndSortStudents(students, 90));
+// ["Елена Кузнецова: 95", "Иван Петров: 92"]
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Задание таймер -->
+                    <div id="timer-task" class="practice-task" style="display: none;">
+                        <h3 class="task-header">⏱️ Задание 3: Таймер обратного отсчета</h3>
+                        <div class="task-description">
+                            Создайте функцию, которая реализует таймер обратного отсчета. Функция должна:
+                            <ol style="margin-left: 20px; margin-top: 10px;">
+                                <li>Принимать количество секунд для отсчета</li>
+                                <li>Каждую секунду выводить оставшееся время в формате "MM:SS"</li>
+                                <li>По окончании отсчета выводить сообщение "Время вышло!"</li>
+                                <li>Возвращать промис, который выполняется по окончании отсчета</li>
+                            </ol>
+                        </div>
+                        
+                        <div class="example-code" id="timer-task-code" contenteditable="true" spellcheck="false">
+function countdownTimer(seconds) {
+    // Ваше решение здесь
+    // Используйте setInterval для отсчета
+    // Форматируйте время в MM:SS
+    // Возвращайте промис
+}
+
+// Пример использования
+countdownTimer(10)
+    .then(() => console.log("Таймер завершен!"))
+    .catch(error => console.error("Ошибка:", error));
+                        </div>
+                        
+                        <button onclick="showSolution('timer-solution')" class="solution-btn">Показать решение</button>
+                        
+                        <div id="timer-solution" class="solution">
+                            <strong>Решение:</strong>
+                            <div class="example-code">
+function countdownTimer(seconds) {
+    return new Promise((resolve) => {
+        let remaining = seconds;
+        
+        const timerId = setInterval(() => {
+            const minutes = Math.floor(remaining / 60);
+            const secs = remaining % 60;
+            
+            // Форматируем вывод
+            const formattedTime = 
+                `${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            
+            console.log(`Осталось: ${formattedTime}`);
+            
+            remaining--;
+            
+            if (remaining < 0) {
+                clearInterval(timerId);
+                console.log("Время вышло!");
+                resolve();
+            }
+        }, 1000);
+    });
+}
+
+// Тестируем функцию
+countdownTimer(5)
+    .then(() => {
+        console.log("Таймер завершен успешно!");
+    })
+    .catch(error => {
+        console.error("Произошла ошибка:", error);
+    });
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Задание To-Do List -->
+                    <div id="todo-task" class="practice-task" style="display: none;">
+                        <h3 class="task-header">✅ Задание 4: To-Do List приложение</h3>
+                        <div class="task-description">
+                            Создайте простое приложение To-Do List с следующими функциями:
+                            <ul style="margin-left: 20px; margin-top: 10px;">
+                                <li>Добавление новых задач</li>
+                                <li>Отметка задач как выполненных</li>
+                                <li>Удаление задач</li>
+                                <li>Фильтрация задач (все/активные/выполненные)</li>
+                                <li>Сохранение задач в localStorage</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="example-code" id="todo-code" contenteditable="true" spellcheck="false">
+class TodoList {
+    constructor() {
+        this.tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+    }
+    
+    // Ваши методы здесь:
+    // addTask(text)
+    // toggleTask(id)
+    // deleteTask(id)
+    // getTasks(filter = 'all')
+    // saveToLocalStorage()
+}
+
+// Пример использования
+const todo = new TodoList();
+todo.addTask('Изучить JavaScript');
+todo.addTask('Сделать практическое задание');
+console.log(todo.getTasks());
+                        </div>
+                        
+                        <button onclick="showSolution('todo-solution')" class="solution-btn">Показать решение</button>
+                        
+                        <div id="todo-solution" class="solution">
+                            <strong>Решение:</strong>
+                            <div class="example-code">
+class TodoList {
+    constructor() {
+        this.tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+        this.nextId = this.tasks.length > 0 
+            ? Math.max(...this.tasks.map(t => t.id)) + 1 
+            : 1;
+    }
+    
+    addTask(text) {
+        const task = {
+            id: this.nextId++,
+            text: text,
+            completed: false,
+            createdAt: new Date()
+        };
+        this.tasks.push(task);
+        this.saveToLocalStorage();
+        return task;
+    }
+    
+    toggleTask(id) {
+        const task = this.tasks.find(t => t.id === id);
+        if (task) {
+            task.completed = !task.completed;
+            this.saveToLocalStorage();
+        }
+    }
+    
+    deleteTask(id) {
+        this.tasks = this.tasks.filter(t => t.id !== id);
+        this.saveToLocalStorage();
+    }
+    
+    getTasks(filter = 'all') {
+        switch(filter) {
+            case 'active':
+                return this.tasks.filter(t => !t.completed);
+            case 'completed':
+                return this.tasks.filter(t => t.completed);
+            default:
+                return this.tasks;
+        }
+    }
+    
+    saveToLocalStorage() {
+        localStorage.setItem('tasks', JSON.stringify(this.tasks));
+    }
+    
+    clearCompleted() {
+        this.tasks = this.tasks.filter(t => !t.completed);
+        this.saveToLocalStorage();
+    }
+    
+    getStats() {
+        const total = this.tasks.length;
+        const completed = this.tasks.filter(t => t.completed).length;
+        const active = total - completed;
+        return { total, completed, active };
+    }
+}
+
+// Пример использования
+const todo = new TodoList();
+todo.addTask('Изучить JavaScript');
+todo.addTask('Сделать практическое задание');
+todo.addTask('Повторить материал');
+
+console.log('Все задачи:', todo.getTasks());
+console.log('Статистика:', todo.getStats());
+
+todo.toggleTask(1);
+console.log('После отметки задачи 1:', todo.getTasks());
+
+todo.deleteTask(2);
+console.log('После удаления задачи 2:', todo.getTasks());
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Задание викторина -->
+                    <div id="quiz-task" class="practice-task" style="display: none;">
+                        <h3 class="task-header">❓ Задание 5: Простая викторина</h3>
+                        <div class="task-description">
+                            Создайте простую викторину с вопросами по JavaScript. Приложение должно:
+                            <ul style="margin-left: 20px; margin-top: 10px;">
+                                <li>Отображать вопросы по одному</li>
+                                <li>Предлагать варианты ответов</li>
+                                <li>Подсчитывать баллы за правильные ответы</li>
+                                <li>Показывать результат в конце</li>
+                                <li>Иметь возможность перезапуска викторины</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="example-code" id="quiz-code" contenteditable="true" spellcheck="false">
+// База данных вопросов
+const quizQuestions = [
+    {
+        question: "Как объявить переменную в JavaScript?",
+        options: ["var", "let", "const", "Все вышеперечисленное"],
+        correct: 3
+    },
+    {
+        question: "Что такое DOM?",
+        options: [
+            "Document Object Model",
+            "Data Object Model", 
+            "Document Oriented Model",
+            "Digital Object Management"
+        ],
+        correct: 0
+    }
+];
+
+class Quiz {
+    constructor() {
+        // Ваш код здесь
+    }
+    
+    // Методы:
+    // startQuiz()
+    // showQuestion(index)
+    // selectAnswer(answerIndex)
+    // nextQuestion()
+    // showResults()
+    // restartQuiz()
+}
+
+// Пример использования
+const quiz = new Quiz();
+quiz.startQuiz();
+                        </div>
+                        
+                        <button onclick="showSolution('quiz-solution')" class="solution-btn">Показать решение</button>
+                        
+                        <div id="quiz-solution" class="solution">
+                            <strong>Решение:</strong>
+                            <div class="example-code">
+class Quiz {
+    constructor() {
+        this.questions = [
+            {
+                question: "Как объявить переменную в JavaScript?",
+                options: ["var", "let", "const", "Все вышеперечисленное"],
+                correct: 3
+            },
+            {
+                question: "Что такое DOM?",
+                options: [
+                    "Document Object Model",
+                    "Data Object Model", 
+                    "Document Oriented Model",
+                    "Digital Object Management"
+                ],
+                correct: 0
+            },
+            {
+                question: "Что такое замыкание (closure)?",
+                options: [
+                    "Функция внутри функции",
+                    "Способность функции запоминать окружение",
+                    "Метод объявления переменных",
+                    "Способ обработки ошибок"
+                ],
+                correct: 1
+            }
+        ];
+        
+        this.currentQuestion = 0;
+        this.score = 0;
+        this.userAnswers = [];
+    }
+    
+    startQuiz() {
+        this.currentQuestion = 0;
+        this.score = 0;
+        this.userAnswers = [];
+        this.showQuestion(0);
+    }
+    
+    showQuestion(index) {
+        if (index >= this.questions.length) {
+            this.showResults();
+            return;
+        }
+        
+        const question = this.questions[index];
+        console.log(`Вопрос ${index + 1}: ${question.question}`);
+        console.log("Варианты ответов:");
+        question.options.forEach((option, i) => {
+            console.log(`${i + 1}. ${option}`);
+        });
+    }
+    
+    selectAnswer(answerIndex) {
+        const question = this.questions[this.currentQuestion];
+        this.userAnswers.push({
+            question: question.question,
+            selected: answerIndex,
+            correct: question.correct,
+            isCorrect: answerIndex === question.correct
+        });
+        
+        if (answerIndex === question.correct) {
+            this.score++;
+        }
+        
+        this.currentQuestion++;
+        this.showQuestion(this.currentQuestion);
+    }
+    
+    showResults() {
+        console.log("=== РЕЗУЛЬТАТЫ ВИКТОРИНЫ ===");
+        console.log(`Правильных ответов: ${this.score} из ${this.questions.length}`);
+        console.log(`Процент правильных: ${Math.round((this.score / this.questions.length) * 100)}%`);
+        
+        console.log("\nДетализация ответов:");
+        this.userAnswers.forEach((answer, index) => {
+            console.log(`\nВопрос ${index + 1}: ${answer.question}`);
+            console.log(`Ваш ответ: ${this.questions[index].options[answer.selected]}`);
+            console.log(`Правильный ответ: ${this.questions[index].options[answer.correct]}`);
+            console.log(`Результат: ${answer.isCorrect ? '✅ Правильно' : '❌ Неправильно'}`);
+        });
+    }
+    
+    restartQuiz() {
+        this.startQuiz();
+    }
+}
+
+// Пример использования
+const quiz = new Quiz();
+quiz.startQuiz();
+
+// Симулируем ответы
+quiz.selectAnswer(3); // Ответ на первый вопрос
+quiz.selectAnswer(0); // Ответ на второй вопрос
+quiz.selectAnswer(1); // Ответ на третий вопрос
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Секция тестов -->
+                <div id="tests-section" class="content-section" style="display: none;">
+                    <a href="#" onclick="showSection('main'); return false;" class="back-btn">← Назад к главной</a>
+                    <h2 class="section-header">📝 Тесты для проверки знаний (10 вопросов)</h2>
+                    
+                    <p>Выберите тест для проверки знаний:</p>
+                    
+                    <div class="topic-links">
+                        <a href="#" onclick="startQuiz('js-basics-quiz'); return false;" class="topic-link">📚 Основы JavaScript</a>
+                        <a href="#" onclick="startQuiz('functions-quiz'); return false;" class="topic-link">⚙️ Функции</a>
+                        <a href="#" onclick="startQuiz('arrays-quiz'); return false;" class="topic-link secondary">🔧 Массивы</a>
+                        <a href="#" onclick="startQuiz('objects-quiz'); return false;" class="topic-link secondary">🏷️ Объекты</a>
+                        <a href="#" onclick="startQuiz('dom-quiz'); return false;" class="topic-link success">🌐 DOM</a>
+                        <a href="#" onclick="startQuiz('events-quiz'); return false;" class="topic-link success">🎯 События</a>
+                        <a href="#" onclick="startQuiz('async-quiz'); return false;" class="topic-link warning">⏱️ Асинхронность</a>
+                        <a href="#" onclick="startQuiz('es6-quiz'); return false;" class="topic-link accent">✨ ES6+</a>
+                    </div>
+                    
+                    <div class="quiz-container" id="quiz-container" style="display: none;">
+                        <div id="quiz-questions">
+                            <!-- Вопросы будут загружены JavaScript -->
+                        </div>
+                        
+                        <button onclick="submitQuiz()" class="submit-btn" style="margin-top: 20px;">📊 Завершить тест</button>
+                        
+                        <div id="quiz-results" style="margin-top: 30px; display: none;">
+                            <h3 style="color: var(--secondary); margin-bottom: 15px;">Результаты теста</h3>
+                            <div id="results-content"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>Modern JS Guide</h4>
+                    <p>Полный и современный справочник по JavaScript для разработчиков любого уровня</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Разделы</h4>
+                    <ul>
+                        <li><a href="#basics" onclick="scrollToSection('basics')">Основы</a></li>
+                        <li><a href="#objects" onclick="scrollToSection('objects')">Объекты</a></li>
+                        <li><a href="#dom" onclick="scrollToSection('dom')">DOM</a></li>
+                        <li><a href="#advanced" onclick="scrollToSection('advanced')">Продвинутые темы</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Помощь</h4>
+                    <ul>
+                        <li><a href="#search" onclick="document.getElementById('searchInput').focus()">Поиск</a></li>
+                        <li><a href="#faq" onclick="showFAQ()">FAQ</a></li>
+                        <li><a href="contacts.html">Контакты</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 Modern JS Guide. Все права защищены.</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- FAQ Модальное окно -->
+    <div class="faq-modal" id="faqModal">
+        <div class="faq-content">
+            <button class="close-faq" onclick="closeFAQ()">×</button>
+            <h2>❓ Часто задаваемые вопросы</h2>
+            
+            <div class="faq-item">
+                <div class="faq-question">Как начать изучение JavaScript?</div>
+                <div class="faq-answer">Начните с раздела "Основы JavaScript", затем переходите к "Функциям" и "Объектам". Каждая тема содержит примеры и практические задания.</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Основные функции для управления разделами
+        function showSection(sectionName) {
+            // Скрываем все секции
+            document.getElementById('main-content').style.display = 'none';
+            document.getElementById('theory-section').style.display = 'none';
+            document.getElementById('examples-section').style.display = 'none';
+            document.getElementById('practice-section').style.display = 'none';
+            document.getElementById('tests-section').style.display = 'none';
+            
+            // Убираем активный класс со всех кнопок
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Показываем нужную секцию и активируем кнопку
+            if (sectionName === 'main') {
+                document.getElementById('main-content').style.display = 'block';
+            } else {
+                document.getElementById(sectionName + '-section').style.display = 'block';
+                document.querySelector('.nav-btn.' + sectionName).classList.add('active');
+            }
+            
+            // Скрываем все подразделы
+            hideAllExamples();
+            hideAllInteractive();
+            hideAllPractice();
+            hideQuiz();
+            
+            // Прокручиваем к началу секции
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Функции для работы с теорией (примеры)
+        function showExample(exampleId) {
+            hideAllExamples();
+            document.getElementById(exampleId).style.display = 'block';
+        }
+
+        function hideAllExamples() {
+            const examples = document.querySelectorAll('#theory-section .example-card');
+            examples.forEach(card => {
+                card.style.display = 'none';
+            });
+        }
+
+        // Функции для работы с интерактивными примерами
+        function showInteractive(interactiveId) {
+            hideAllInteractive();
+            document.getElementById(interactiveId).style.display = 'block';
+        }
+
+        function hideAllInteractive() {
+            const interactives = document.querySelectorAll('#examples-section .example-card');
+            interactives.forEach(card => {
+                card.style.display = 'none';
+            });
+        }
+
+        // Функции для работы с практическими заданиями
+        function showPractice(practiceId) {
+            hideAllPractice();
+            document.getElementById(practiceId).style.display = 'block';
+        }
+
+        function hideAllPractice() {
+            const practices = document.querySelectorAll('#practice-section .practice-task');
+            practices.forEach(task => {
+                task.style.display = 'none';
+            });
+        }
+
+        // Функции для работы с тестами
+        function startQuiz(quizId) {
+            hideQuiz();
+            document.getElementById('quiz-container').style.display = 'block';
+            loadQuizQuestions(quizId);
+        }
+
+        function hideQuiz() {
+            document.getElementById('quiz-container').style.display = 'none';
+        }
+
+        // Интерактивные функции для примеров кода
+        function runCalculator() {
+            const code = document.getElementById('calculator-code').textContent;
+            const output = document.getElementById('calculator-output');
+            
+            try {
+                console.clear();
+                let consoleOutput = [];
+                const originalLog = console.log;
+                console.log = function(...args) {
+                    consoleOutput.push(args.join(' '));
+                    originalLog.apply(console, args);
+                };
+                
+                eval(code);
+                console.log = originalLog;
+                output.innerHTML = '<strong>Результат выполнения:</strong><br>' + 
+                                   consoleOutput.join('<br>');
+            } catch (error) {
+                output.innerHTML = '<strong>Ошибка выполнения:</strong><br>' + error.message;
+            }
+        }
+
+        function runDOMExample() {
+            const code = document.getElementById('dom-code').textContent;
+            
+            try {
+                eval(code);
+            } catch (error) {
+                alert('Ошибка выполнения: ' + error.message);
+            }
+        }
+
+        function clearDOMPlayground() {
+            const playground = document.getElementById('dom-playground');
+            if (playground) {
+                playground.innerHTML = '<p>Здесь будут появляться созданные элементы</p>';
+            }
+        }
+
+        function runArrayExample() {
+            const code = document.getElementById('array-code').textContent;
+            const originalLog = console.log;
+            let output = [];
+            
+            console.log = function(...args) {
+                output.push(args.join(' '));
+                originalLog.apply(console, args);
+            };
+            
+            try {
+                eval(code);
+                alert('Код выполнен успешно! Результаты в консоли браузера (F12)');
+            } catch (error) {
+                alert('Ошибка выполнения: ' + error.message);
+            }
+            
+            console.log = originalLog;
+        }
+
+        // Функции для таймера
+        let timerInterval;
+        let seconds = 0;
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                seconds++;
+                updateTimerDisplay();
+            }, 1000);
+        }
+
+        function stopTimer() {
+            clearInterval(timerInterval);
+        }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            seconds = 0;
+            updateTimerDisplay();
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            const display = `${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            document.getElementById('timer-display').textContent = display;
+            console.log(`Таймер: ${display}`);
+        }
+
+        // Функции для формы валидации
+        function runFormValidation() {
+            const code = document.getElementById('form-validation-code').textContent;
+            
+            try {
+                eval(code);
+                console.log('Код валидации загружен! Теперь можно проверить форму.');
+            } catch (error) {
+                alert('Ошибка загрузки кода валидации: ' + error.message);
+            }
+        }
+
+        function validateForm() {
+            // Если функция не была загружена из кода, создаем базовую реализацию
+            if (typeof validateForm !== 'function') {
+                basicFormValidation();
+                return;
+            }
+        }
+
+        function basicFormValidation() {
+            resetErrors();
+            
+            const name = document.getElementById('name').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const age = parseInt(document.getElementById('age').value);
+            
+            let isValid = true;
+            
+            if (name.length < 2) {
+                showError('nameError', 'Имя должно содержать минимум 2 символа');
+                isValid = false;
+            }
+            
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                showError('emailError', 'Введите корректный email');
+                isValid = false;
+            }
+            
+            if (password.length < 6) {
+                showError('passwordError', 'Пароль должен содержать минимум 6 символов');
+                isValid = false;
+            }
+            
+            if (isNaN(age) || age < 18 || age > 100) {
+                showError('ageError', 'Возраст должен быть от 18 до 100 лет');
+                isValid = false;
+            }
+            
+            const resultDiv = document.getElementById('form-result');
+            if (isValid) {
+                resultDiv.innerHTML = `
+                    <strong>✅ Форма прошла валидацию!</strong><br>
+                    <strong>Имя:</strong> ${name}<br>
+                    <strong>Email:</strong> ${email}<br>
+                    <strong>Возраст:</strong> ${age}<br>
+                    <strong>Длина пароля:</strong> ${password.length} символов
+                `;
+                resultDiv.style.display = 'block';
+            } else {
+                resultDiv.innerHTML = '<strong>❌ Исправьте ошибки в форме</strong>';
+                resultDiv.style.display = 'block';
+            }
+        }
+
+        function showError(elementId, message) {
+            const errorElement = document.getElementById(elementId);
+            errorElement.textContent = message;
+            errorElement.style.display = 'block';
+            document.getElementById(elementId.replace('Error', '')).classList.add('error');
+        }
+
+        function resetErrors() {
+            const errors = document.querySelectorAll('.error-message');
+            errors.forEach(error => {
+                error.style.display = 'none';
+            });
+            
+            const inputs = document.querySelectorAll('.form-input');
+            inputs.forEach(input => {
+                input.classList.remove('error');
+            });
+            
+            const resultDiv = document.getElementById('form-result');
+            if (resultDiv) {
+                resultDiv.style.display = 'none';
+            }
+        }
+
+        // Функции для практических заданий
+        function showSolution(solutionId) {
+            const solution = document.getElementById(solutionId);
+            solution.classList.toggle('active');
+        }
+
+        // База данных для поиска
+        const searchDatabase = [
+            {
+                title: 'Функции в JavaScript',
+                link: 'functions.html',
+                category: 'Основы JavaScript',
+                preview: 'Function declaration, function expression, стрелочные функции, замыкания',
+                keywords: ['функция', 'function', 'замыкание', 'callback']
+            },
+            {
+                title: 'Стрелочные функции ES6+',
+                link: 'es6.html',
+                category: 'Продвинутые темы',
+                preview: 'Современный синтаксис стрелочных функций с примерами использования',
+                keywords: ['стрелочная', 'arrow', 'es6', 'функция']
+            },
+            {
+                title: 'Переменные и типы данных',
+                link: 'variables.html',
+                category: 'Основы JavaScript',
+                preview: 'let, const, var, типы данных, приведение типов',
+                keywords: ['переменная', 'variable', 'тип', 'data type', 'let', 'const']
+            },
+            {
+                title: 'Операторы',
+                link: 'operators.html',
+                category: 'Основы JavaScript',
+                preview: 'Арифметические, логические, сравнения и другие операторы',
+                keywords: ['оператор', 'operator', 'арифметический', 'логический']
+            },
+            {
+                title: 'Условные конструкции',
+                link: 'conditionals.html',
+                category: 'Основы JavaScript',
+                preview: 'if/else, switch, тернарный оператор',
+                keywords: ['условие', 'conditional', 'if', 'else', 'switch']
+            },
+            {
+                title: 'Циклы',
+                link: 'loops.html',
+                category: 'Основы JavaScript',
+                preview: 'for, while, do...while, for...of, for...in',
+                keywords: ['цикл', 'loop', 'for', 'while', 'итерация']
+            },
+            {
+                title: 'Объекты',
+                link: 'objects.html',
+                category: 'Объекты и структуры данных',
+                preview: 'Создание объектов, методы, свойства, this',
+                keywords: ['объект', 'object', 'свойство', 'method']
+            },
+            {
+                title: 'Массивы',
+                link: 'arrays.html',
+                category: 'Объекты и структуры данных',
+                preview: 'Методы массивов: map, filter, reduce, forEach',
+                keywords: ['массив', 'array', 'map', 'filter', 'reduce']
+            },
+            {
+                title: 'Классы',
+                link: 'classes.html',
+                category: 'Объекты и структуры данных',
+                preview: 'Классы ES6, наследование, статические методы',
+                keywords: ['класс', 'class', 'наследование', 'inheritance']
+            },
+            {
+                title: 'DOM Manipulation',
+                link: 'dom.html',
+                category: 'Работа с DOM',
+                preview: 'Работа с DOM, создание и изменение элементов',
+                keywords: ['dom', 'элемент', 'element', 'манипуляция']
+            },
+            {
+                title: 'События',
+                link: 'events.html',
+                category: 'Работа с DOM',
+                preview: 'Обработка событий, event listeners',
+                keywords: ['событие', 'event', 'click', 'listener']
+            },
+            {
+                title: 'Формы',
+                link: 'forms.html',
+                category: 'Работа с DOM',
+                preview: 'Работа с формами, валидация, отправка данных',
+                keywords: ['форма', 'form', 'валидация', 'input']
+            },
+            {
+                title: 'Обработчик onclick',
+                link: 'onclick.html',
+                category: 'Работа с DOM',
+                preview: 'Обработка кликов, inline обработчики, addEventListener, практические примеры',
+                keywords: ['onclick', 'клик', 'click', 'обработчик', 'событие', 'кнопка']
+            },
+            {
+                title: 'Асинхронность',
+                link: 'async.html',
+                category: 'Продвинутые темы',
+                preview: 'Promise, async/await, обработка асинхронных операций',
+                keywords: ['асинхронность', 'async', 'promise', 'await']
+            },
+            {
+                title: 'ES6+ Фичи',
+                link: 'es6.html',
+                category: 'Продвинутые темы',
+                preview: 'Современные возможности JavaScript ES6+',
+                keywords: ['es6', 'современный', 'modern', 'фичи']
+            },
+            {
+                title: 'Модули',
+                link: 'modules.html',
+                category: 'Продвинутые темы',
+                preview: 'Импорт/экспорт модулей, ES6 modules',
+                keywords: ['модуль', 'module', 'import', 'export']
+            },
+            {
+                title: 'Обработка ошибок',
+                link: 'error-handling.html',
+                category: 'Продвинутые темы',
+                preview: 'try/catch, throw, обработка исключений',
+                keywords: ['ошибка', 'error', 'try', 'catch', 'exception']
+            }
+        ];
+
+        // ИНИЦИАЛИЗАЦИЯ ПОИСКА С АВТОДОПОЛНЕНИЕМ
+        function initializeSearch() {
+            const searchInput = document.getElementById('searchInput');
+            const searchForm = document.getElementById('searchForm');
+            
+            if (!searchInput) return;
+            
+            // Создаем контейнер для подсказок
+            const suggestionsContainer = document.createElement('div');
+            suggestionsContainer.className = 'search-suggestions';
+            
+            // Вставляем контейнер под полем поиска
+            searchInput.parentNode.appendChild(suggestionsContainer);
+            
+            // Обработчик ввода в поиск
+            let searchTimeout;
+            searchInput.addEventListener('input', function(e) {
+                clearTimeout(searchTimeout);
+                const query = this.value.trim();
+                
+                if (query.length < 2) {
+                    hideSuggestions();
+                    return;
+                }
+                
+                searchTimeout = setTimeout(() => {
+                    const results = searchItems(query);
+                    showSuggestions(results, query);
+                }, 300);
+            });
+            
+            // Обработчик фокуса
+            searchInput.addEventListener('focus', function() {
+                const query = this.value.trim();
+                if (query.length >= 2) {
+                    const results = searchItems(query);
+                    showSuggestions(results, query);
+                }
+            });
+            
+            // Обработчик потери фокуса
+            searchInput.addEventListener('blur', function() {
+                setTimeout(hideSuggestions, 200);
+            });
+            
+            // Обработчик клавиш
+            searchInput.addEventListener('keydown', function(e) {
+                const visibleSuggestions = suggestionsContainer.querySelectorAll('.suggestion-item');
+                
+                if (e.key === 'ArrowDown' && visibleSuggestions.length > 0) {
+                    e.preventDefault();
+                    const firstSuggestion = visibleSuggestions[0];
+                    firstSuggestion.focus();
+                }
+                
+                if (e.key === 'Escape') {
+                    hideSuggestions();
+                    this.blur();
+                }
+            });
+            
+            // Обработчик формы
+            if (searchForm) {
+                searchForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    const query = searchInput.value.trim();
+                    
+                    if (query !== '') {
+                        const results = searchItems(query);
+                        if (results.length > 0) {
+                            window.location.href = results[0].link;
+                        } else {
+                            showNoResults(query);
+                        }
+                    }
+                });
+            }
+            
+            // Функция поиска по базе данных
+            function searchItems(query) {
+                const lowerQuery = query.toLowerCase();
+                
+                return searchDatabase.filter(item => {
+                    if (item.title.toLowerCase().includes(lowerQuery)) return true;
+                    if (item.preview.toLowerCase().includes(lowerQuery)) return true;
+                    if (item.keywords.some(keyword => 
+                        keyword.toLowerCase().includes(lowerQuery) || 
+                        lowerQuery.includes(keyword.toLowerCase())
+                    )) return true;
+                    if (item.category.toLowerCase().includes(lowerQuery)) return true;
+                    return false;
+                });
+            }
+            
+            // Функция показа подсказок
+            function showSuggestions(results, query) {
+                const suggestionsContainer = document.querySelector('.search-suggestions');
+                if (!suggestionsContainer) return;
+                
+                if (results.length === 0) {
+                    suggestionsContainer.innerHTML = `
+                        <div class="suggestion-item no-results">
+                            <div>Ничего не найдено для "${query}"</div>
+                        </div>
+                    `;
+                    suggestionsContainer.style.display = 'block';
+                    return;
+                }
+                
+                let html = '';
+                
+                results.slice(0, 8).forEach((result, index) => {
+                    const highlightedTitle = highlightText(result.title, query);
+                    const highlightedPreview = highlightText(result.preview, query);
+                    
+                    html += `
+                        <a href="${result.link}" class="suggestion-item" ${index === 0 ? 'autofocus' : ''}>
+                            <div class="suggestion-title">${highlightedTitle}</div>
+                            <div class="suggestion-preview">${highlightedPreview}</div>
+                            <div class="suggestion-category">${result.category}</div>
+                        </a>
+                    `;
+                });
+                
+                suggestionsContainer.innerHTML = html;
+                suggestionsContainer.style.display = 'block';
+                
+                // Добавляем обработчики для подсказок
+                const suggestionItems = suggestionsContainer.querySelectorAll('.suggestion-item');
+                suggestionItems.forEach(item => {
+                    item.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        window.location.href = this.getAttribute('href');
+                    });
+                    
+                    item.addEventListener('keydown', function(e) {
+                        if (e.key === 'Enter') {
+                            window.location.href = this.getAttribute('href');
+                        }
+                        
+                        const allItems = suggestionsContainer.querySelectorAll('.suggestion-item');
+                        const currentIndex = Array.from(allItems).indexOf(this);
+                        
+                        if (e.key === 'ArrowDown') {
+                            e.preventDefault();
+                            const nextItem = allItems[currentIndex + 1];
+                            if (nextItem) nextItem.focus();
+                        }
+                        
+                        if (e.key === 'ArrowUp') {
+                            e.preventDefault();
+                            if (currentIndex > 0) {
+                                allItems[currentIndex - 1].focus();
+                            } else {
+                                document.getElementById('searchInput').focus();
+                            }
+                        }
+                        
+                        if (e.key === 'Escape') {
+                            hideSuggestions();
+                            document.getElementById('searchInput').focus();
+                        }
+                    });
+                });
+            }
+            
+            // Функция скрытия подсказок
+            function hideSuggestions() {
+                const suggestionsContainer = document.querySelector('.search-suggestions');
+                if (suggestionsContainer) {
+                    suggestionsContainer.style.display = 'none';
+                }
+            }
+            
+            // Функция подсветки текста
+            function highlightText(text, query) {
+                if (!query) return text;
+                
+                const regex = new RegExp(`(${escapeRegex(query)})`, 'gi');
+                return text.replace(regex, '<mark class="search-highlight">$1</mark>');
+            }
+            
+            // Экранирование спецсимволов для regex
+            function escapeRegex(string) {
+                return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            }
+            
+            // Показать сообщение "нет результатов"
+            function showNoResults(query) {
+                const searchInput = document.getElementById('searchInput');
+                searchInput.value = '';
+                searchInput.placeholder = `Ничего не найдено для "${query}"`;
+                setTimeout(() => {
+                    searchInput.placeholder = 'Поиск по справочнику...';
+                }, 2000);
+            }
+        }
+
+        // Функции для тестов
+        const quizDatabase = {
+            'js-basics-quiz': [
+                {
+                    question: 'Что такое переменная в JavaScript?',
+                    options: [
+                        'Контейнер для хранения данных',
+                        'Тип данных',
+                        'Функция',
+                        'Оператор'
+                    ],
+                    correct: 0
+                },
+                {
+                    question: 'Как объявить переменную, значение которой нельзя изменить?',
+                    options: [
+                        'var',
+                        'let',
+                        'const',
+                        'static'
+                    ],
+                    correct: 2
+                },
+                {
+                    question: 'Какой оператор используется для строгого сравнения?',
+                    options: [
+                        '==',
+                        '===',
+                        '=',
+                        '!='
+                    ],
+                    correct: 1
+                },
+                {
+                    question: 'Что вернет typeof null в JavaScript?',
+                    options: [
+                        'null',
+                        'undefined',
+                        'object',
+                        'number'
+                    ],
+                    correct: 2
+                },
+                {
+                    question: 'Какой тип данных НЕ является примитивным в JavaScript?',
+                    options: [
+                        'string',
+                        'number',
+                        'boolean',
+                        'array'
+                    ],
+                    correct: 3
+                }
+            ],
+            'functions-quiz': [
+                {
+                    question: 'Что такое Function Declaration?',
+                    options: [
+                        'Способ объявления функции с помощью ключевого слова function',
+                        'Анонимная функция',
+                        'Функция внутри объекта',
+                        'Стрелочная функция'
+                    ],
+                    correct: 0
+                },
+                {
+                    question: 'Что такое замыкание (closure) в JavaScript?',
+                    options: [
+                        'Функция внутри другой функции',
+                        'Способность функции запоминать свое лексическое окружение',
+                        'Метод объявления переменных',
+                        'Способ обработки ошибок'
+                    ],
+                    correct: 1
+                },
+                {
+                    question: 'Что такое стрелочная функция?',
+                    options: [
+                        'Функция с использованием стрелки =>',
+                        'Более быстрая функция',
+                        'Функция только для массивов',
+                        'Синхронная функция'
+                    ],
+                    correct: 0
+                },
+                {
+                    question: 'Что такое callback функция?',
+                    options: [
+                        'Функция, которая передается как аргумент',
+                        'Функция, которая вызывается при ошибке',
+                        'Функция для обратного вызова',
+                        'Функция, возвращающая значение'
+                    ],
+                    correct: 0
+                },
+                {
+                    question: 'Что такое рекурсивная функция?',
+                    options: [
+                        'Функция, которая вызывает саму себя',
+                        'Функция с большим количеством параметров',
+                        'Функция, которая возвращает функцию',
+                        'Асинхронная функция'
+                    ],
+                    correct: 0
+                }
+            ],
+            'arrays-quiz': [
+                {
+                    question: 'Какой метод массива используется для преобразования каждого элемента?',
+                    options: [
+                        'filter()',
+                        'map()',
+                        'reduce()',
+                        'forEach()'
+                    ],
+                    correct: 1
+                },
+                {
+                    question: 'Какой метод массива используется для фильтрации элементов?',
+                    options: [
+                        'filter()',
+                        'map()',
+                        'reduce()',
+                        'find()'
+                    ],
+                    correct: 0
+                },
+                {
+                    question: 'Какой метод используется для добавления элемента в конец массива?',
+                    options: [
+                        'push()',
+                        'pop()',
+                        'shift()',
+                        'unshift()'
+                    ],
+                    correct: 0
+                },
+                {
+                    question: 'Какой метод используется для удаления первого элемента массива?',
+                    options: [
+                        'pop()',
+                        'shift()',
+                        'slice()',
+                        'splice()'
+                    ],
+                    correct: 1
+                },
+                {
+                    question: 'Что делает метод reduce()?',
+                    options: [
+                        'Преобразует массив в одно значение',
+                        'Фильтрует элементы массива',
+                        'Сортирует массив',
+                        'Разделяет массив на части'
+                    ],
+                    correct: 0
+                }
+            ],
+            'objects-quiz': [
+                {
+                    question: 'Как получить доступ к свойству объекта?',
+                    options: [
+                        'object.property',
+                        'object["property"]',
+                        'Оба варианта верны',
+                        'Ни один из вариантов'
+                    ],
+                    correct: 2
+                },
+                {
+                    question: 'Что такое this в методах объекта?',
+                    options: [
+                        'Ссылка на текущий объект',
+                        'Ссылка на глобальный объект',
+                        'Ссылка на родительский объект',
+                        'Зарезервированное слово'
+                    ],
+                    correct: 0
+                },
+                {
+                    question: 'Как создать копию объекта?',
+                    options: [
+                        'Object.assign({}, obj)',
+                        '{...obj}',
+                        'JSON.parse(JSON.stringify(obj))',
+                        'Все вышеперечисленное'
+                    ],
+                    correct: 3
+                },
+                {
+                    question: 'Что такое деструктуризация объекта?',
+                    options: [
+                        'Разбор объекта на переменные',
+                        'Удаление свойств объекта',
+                        'Создание нового объекта',
+                        'Копирование объекта'
+                    ],
+                    correct: 0
+                },
+                {
+                    question: 'Как получить все ключи объекта?',
+                    options: [
+                        'Object.keys(obj)',
+                        'Object.values(obj)',
+                        'Object.entries(obj)',
+                        'obj.keys()'
+                    ],
+                    correct: 0
+                }
+            ],
+            'dom-quiz': [
+                {
+                    question: 'Что такое DOM?',
+                    options: [
+                        'Document Object Model',
+                        'Data Object Model',
+                        'Document Oriented Model',
+                        'Digital Object Management'
+                    ],
+                    correct: 0
+                },
+                {
+                    question: 'Как получить элемент по id?',
+                    options: [
+                        'document.getElementById()',
+                        'document.querySelector()',
+                        'document.getElementsByClassName()',
+                        'document.querySelectorAll()'
+                    ],
+                    correct: 0
+                },
+                {
+                    question: 'Как создать новый элемент?',
+                    options: [
+                        'document.createElement()',
+                        'document.newElement()',
+                        'document.addElement()',
+                        'document.makeElement()'
+                    ],
+                    correct: 0
+                },
+                {
+                    question: 'Как добавить элемент в DOM?',
+                    options: [
+                        'appendChild()',
+                        'insertBefore()',
+                        'Оба варианта верны',
+                        'Ни один из вариантов'
+                    ],
+                    correct: 2
+                },
+                {
+                    question: 'Как изменить текст элемента?',
+                    options: [
+                        'element.textContent',
+                        'element.innerHTML',
+                        'Оба варианта верны',
+                        'Ни один из вариантов'
+                    ],
+                    correct: 2
+                }
+            ],
+            'events-quiz': [
+                {
+                    question: 'Как добавить обработчик события?',
+                    options: [
+                        'addEventListener()',
+                        'onclick свойство',
+                        'Оба варианта верны',
+                        'Ни один из вариантов'
+                    ],
+                    correct: 2
+                },
+                {
+                    question: 'Что такое event bubbling?',
+                    options: [
+                        'Всплытие события',
+                        'Погружение события',
+                        'Отмена события',
+                        'Перехват события'
+                    ],
+                    correct: 0
+                },
+                {
+                    question: 'Как отменить действие по умолчанию?',
+                    options: [
+                        'event.preventDefault()',
+                        'event.stopPropagation()',
+                        'return false',
+                        'Все вышеперечисленное'
+                    ],
+                    correct: 3
+                },
+                {
+                    question: 'Что такое event delegation?',
+                    options: [
+                        'Делегирование событий',
+                        'Отмена событий',
+                        'Перехват событий',
+                        'Фильтрация событий'
+                    ],
+                    correct: 0
+                },
+                {
+                    question: 'Как получить элемент, на котором произошло событие?',
+                    options: [
+                        'event.target',
+                        'event.currentTarget',
+                        'this',
+                        'Все вышеперечисленное'
+                    ],
+                    correct: 3
+                }
+            ],
+            'async-quiz': [
+                {
+                    question: 'Что такое Promise?',
+                    options: [
+                        'Обещание будущего значения',
+                        'Асинхронная операция',
+                        'Объект для работы с асинхронным кодом',
+                        'Все вышеперечисленное'
+                    ],
+                    correct: 3
+                },
+                {
+                    question: 'Какие состояния имеет Promise?',
+                    options: [
+                        'pending, fulfilled, rejected',
+                        'waiting, done, error',
+                        'loading, success, failure',
+                        'start, process, end'
+                    ],
+                    correct: 0
+                },
+                {
+                    question: 'Что такое async/await?',
+                    options: [
+                        'Синтаксический сахар для Promise',
+                        'Новый способ работы с асинхронным кодом',
+                        'Ключевые слова для асинхронных функций',
+                        'Все вышеперечисленное'
+                    ],
+                    correct: 3
+                },
+                {
+                    question: 'Что делает метод Promise.all()?',
+                    options: [
+                        'Ждет выполнения всех промисов',
+                        'Ждет выполнения первого промиса',
+                        'Параллельное выполнение промисов',
+                        'Последовательное выполнение промисов'
+                    ],
+                    correct: 0
+                },
+                {
+                    question: 'Что такое callback hell?',
+                    options: [
+                        'Вложенные callback функции',
+                        'Проблема читаемости асинхронного кода',
+                        'Слишком много callback функций',
+                        'Все вышеперечисленное'
+                    ],
+                    correct: 3
+                }
+            ],
+            'es6-quiz': [
+                {
+                    question: 'Что такое деструктуризация?',
+                    options: [
+                        'Разбор массива или объекта на переменные',
+                        'Удаление элементов',
+                        'Создание новых структур',
+                        'Копирование данных'
+                    ],
+                    correct: 0
+                },
+                {
+                    question: 'Что такое spread оператор?',
+                    options: [
+                        '...',
+                        'Распространение элементов',
+                        'Используется для массивов и объектов',
+                        'Все вышеперечисленное'
+                    ],
+                    correct: 3
+                },
+                {
+                    question: 'Что такое стрелочные функции?',
+                    options: [
+                        'Новый синтаксис функций',
+                        'Функции без своего this',
+                        'Более короткий синтаксис',
+                        'Все вышеперечисленное'
+                    ],
+                    correct: 3
+                },
+                {
+                    question: 'Что такое классы в ES6?',
+                    options: [
+                        'Синтаксический сахар над прототипами',
+                        'Новый способ создания объектов',
+                        'Поддержка наследования',
+                        'Все вышеперечисленное'
+                    ],
+                    correct: 3
+                },
+                {
+                    question: 'Что такое модули в ES6?',
+                    options: [
+                        'Система модулей import/export',
+                        'Разделение кода на файлы',
+                        'Инкапсуляция кода',
+                        'Все вышеперечисленное'
+                    ],
+                    correct: 3
+                }
+            ]
+        };
+
+        function loadQuizQuestions(quizId) {
+            const questionsContainer = document.getElementById('quiz-questions');
+            const questions = quizDatabase[quizId] || [];
+            
+            let html = '';
+            questions.forEach((q, index) => {
+                html += `
+                    <div class="quiz-question">${index + 1}. ${q.question}</div>
+                    <div class="quiz-options">
+                `;
+                
+                q.options.forEach((option, optIndex) => {
+                    html += `
+                        <div class="quiz-option" onclick="selectAnswer(this, ${index}, ${optIndex})">
+                            ${option}
+                        </div>
+                    `;
+                });
+                
+                html += '</div>';
+            });
+            
+            questionsContainer.innerHTML = html;
+            window.currentQuizId = quizId;
+            window.userAnswers = {};
+        }
+
+        function selectAnswer(element, questionIndex, answerIndex) {
+            const options = element.parentElement.querySelectorAll('.quiz-option');
+            options.forEach(opt => opt.classList.remove('selected'));
+            element.classList.add('selected');
+            
+            if (!window.userAnswers) window.userAnswers = {};
+            window.userAnswers[questionIndex] = answerIndex;
+        }
+
+        function submitQuiz() {
+            const quizId = window.currentQuizId;
+            const questions = quizDatabase[quizId] || [];
+            let score = 0;
+            
+            questions.forEach((q, index) => {
+                if (window.userAnswers && window.userAnswers[index] === q.correct) {
+                    score++;
+                }
+            });
+            
+            const percentage = Math.round((score / questions.length) * 100);
+            const resultsDiv = document.getElementById('results-content');
+            
+            resultsDiv.innerHTML = `
+                <div style="background: ${percentage >= 70 ? '#d4edda' : '#f8d7da'}; padding: 20px; border-radius: 10px; margin-bottom: 20px;">
+                    <h4 style="color: ${percentage >= 70 ? '#155724' : '#721c24'}; margin-bottom: 10px;">
+                        ${percentage >= 70 ? '🎉 Отлично!' : '📚 Есть над чем поработать'}
+                    </h4>
+                    <p>Вы ответили правильно на <strong>${score} из ${questions.length}</strong> вопросов</p>
+                    <p>Результат: <strong>${percentage}%</strong></p>
+                </div>
+            `;
+            
+            document.getElementById('quiz-results').style.display = 'block';
+        }
+
+        // ФУНКЦИИ ДЛЯ FAQ
+        function showFAQ() {
+            document.getElementById('faqModal').style.display = 'flex';
+        }
+        
+        function closeFAQ() {
+            document.getElementById('faqModal').style.display = 'none';
+        }
+        
+        // Закрытие FAQ при клике вне окна
+        window.addEventListener('click', function(event) {
+            const faqModal = document.getElementById('faqModal');
+            if (event.target === faqModal) {
+                closeFAQ();
+            }
+        });
+        
+        // Функции для переходов по разделам
+        function scrollToSection(sectionId) {
+            const tocItem = document.querySelector(`a[href="#${sectionId}"]`);
+            if (tocItem) {
+                tocItem.scrollIntoView({ behavior: 'smooth' });
+                document.querySelectorAll('.toc-link').forEach(link => {
+                    link.classList.remove('active');
+                });
+                tocItem.classList.add('active');
+            }
+        }
+        
+        // ИНИЦИАЛИЗАЦИЯ ПРИ ЗАГРУЗКЕ СТРАНИЦЫ
+        document.addEventListener('DOMContentLoaded', function() {
+            // Инициализация поиска
+            initializeSearch();
+            
+            // Имитация прогресса изучения
+            setTimeout(function() {
+                const progressFill = document.getElementById('progressFill');
+                const progressPercent = document.getElementById('progressPercent');
+                const targetPercent = 35;
+                
+                progressFill.style.width = targetPercent + '%';
+                progressPercent.textContent = targetPercent + '%';
+            }, 500);
+            
+            // Подсветка активных ссылок в содержании
+            const tocLinks = document.querySelectorAll('.toc-link');
+            tocLinks.forEach(link => {
+                link.addEventListener('click', function() {
+                    tocLinks.forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+            
+            // Добавление анимации к карточкам при прокрутке
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+            
+            const observer = new IntersectionObserver(function(entries) {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, observerOptions);
+            
+            // Наблюдаем за карточками
+            const topicCards = document.querySelectorAll('.topic-card');
+            topicCards.forEach(card => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                observer.observe(card);
+            });
+        });
+    </script>
+</body>
+</html>

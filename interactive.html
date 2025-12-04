@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Интерактивные примеры кода | Modern JS Guide</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary: #3498db;
+            --primary-dark: #2980b9;
+            --secondary: #2c3e50;
+            --accent: #e74c3c;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --light: #f5f7fa;
+            --dark: #2c3e50;
+            --white: #ffffff;
+            --shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+        
+        body {
+            background-color: var(--light);
+            color: var(--dark);
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: var(--white);
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: var(--shadow);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .header h1 {
+            color: var(--secondary);
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 1.1rem;
+        }
+        
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--primary);
+            color: var(--white);
+            padding: 10px 20px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: var(--transition);
+            border: 2px solid transparent;
+            margin-bottom: 30px;
+            cursor: pointer;
+        }
+        
+        .back-btn:hover {
+            background: transparent;
+            color: var(--primary);
+            border-color: var(--primary);
+            transform: translateX(-5px);
+        }
+        
+        .interactive-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        
+        .interactive-card {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 25px;
+            transition: var(--transition);
+            border: 1px solid #eaeaea;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        
+        .interactive-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            border-color: var(--success);
+            background: var(--white);
+        }
+        
+        .interactive-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--success), var(--primary));
+        }
+        
+        .card-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            display: inline-block;
+            width: 70px;
+            height: 70px;
+            line-height: 70px;
+            border-radius: 50%;
+            background: rgba(46, 204, 113, 0.1);
+            text-align: center;
+        }
+        
+        .interactive-card h3 {
+            color: var(--secondary);
+            margin-bottom: 10px;
+            font-size: 1.3rem;
+        }
+        
+        .interactive-card p {
+            color: #666;
+            margin-bottom: 15px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+        
+        .example-container {
+            display: none;
+            margin-top: 30px;
+            padding: 30px;
+            background: #f8fafc;
+            border-radius: 12px;
+            border-left: 4px solid var(--success);
+        }
+        
+        .example-container.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .editable-code {
+            background: var(--dark);
+            color: var(--light);
+            padding: 20px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            margin: 15px 0;
+            overflow-x: auto;
+            font-size: 0.95rem;
+            min-height: 150px;
+            outline: none;
+            border: 2px solid transparent;
+            transition: var(--transition);
+            white-space: pre-wrap;
+        }
+        
+        .editable-code:focus {
+            border-color: var(--primary);
+        }
+        
+        .run-btn {
+            background: var(--success);
+            color: var(--white);
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin: 10px 0;
+        }
+        
+        .run-btn:hover {
+            background: #27ae60;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(46, 204, 113, 0.3);
+        }
+        
+        .output-container {
+            background: #f0f7ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border: 1px solid #e0e0e0;
+            min-height: 100px;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .output-container h4 {
+            color: var(--secondary);
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+        
+        .clear-btn {
+            background: var(--warning);
+            color: var(--white);
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-left: 10px;
+        }
+        
+        .clear-btn:hover {
+            background: #e67e22;
+            transform: translateY(-2px);
+        }
+        
+        .instructions {
+            background: #fff8e1;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid var(--warning);
+        }
+        
+        .instructions h4 {
+            color: var(--secondary);
+            margin-bottom: 5px;
+            font-size: 1rem;
+        }
+        
+        .instructions ul {
+            margin-left: 20px;
+            color: #666;
+        }
+        
+        .instructions li {
+            margin-bottom: 5px;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .interactive-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💻 Интерактивные примеры кода</h1>
+            <p>Редактируйте код и запускайте его прямо в браузере</p>
+        </div>
+        
+        <button class="back-btn" onclick="window.history.back()">← Назад</button>
+        
+        <div class="interactive-grid">
+            <div class="interactive-card" onclick="showExample('calculator')">
+                <div class="card-icon">🧮</div>
+                <h3>Калькулятор</h3>
+                <p>Измените значения и операторы, посмотрите результат</p>
+            </div>
+            
+            <div class="interactive-card" onclick="showExample('arrays')">
+                <div class="card-icon">🔧</div>
+                <h3>Работа с массивами</h3>
+                <p>Попробуйте методы map, filter, reduce</p>
+            </div>
+            
+            <div class="interactive-card" onclick="showExample('dom')">
+                <div class="card-icon">🌐</div>
+                <h3>DOM Манипуляции</h3>
+                <p>Создавайте и изменяйте элементы на странице</p>
+            </div>
+            
+            <div class="interactive-card" onclick="showExample('timer')">
+                <div class="card-icon">⏱️</div>
+                <h3>Таймер</h3>
+                <p>Создайте таймер обратного отсчета</p>
+            </div>
+            
+            <div class="interactive-card" onclick="showExample('form')">
+                <div class="card-icon">📝</div>
+                <h3>Форма с валидацией</h3>
+                <p>Создайте форму с проверкой данных</p>
+            </div>
+        </div>
+        
+        <!-- Калькулятор -->
+        <div id="calculator-example" class="example-container active">
+            <h2>🧮 Интерактивный калькулятор</h2>
+            
+            <div class="instructions">
+                <h4>Инструкция:</h4>
+                <ul>
+                    <li>Измените значения переменных a и b</li>
+                    <li>Измените оператор (+, -, *, /, %, **)</li>
+                    <li>Нажмите "Запустить код" чтобы увидеть результат</li>
+                </ul>
+            </div>
+            
+            <div class="editable-code" id="calculator-code" contenteditable="true" spellcheck="false">
+// Измените значения и операторы
+const a = 15;
+const b = 3;
+
+// Выберите операцию: +, -, *, /, %, **
+const operator = '*';
+
+let result;
+switch(operator) {
+    case '+':
+        result = a + b;
+        break;
+    case '-':
+        result = a - b;
+        break;
+    case '*':
+        result = a * b;
+        break;
+    case '/':
+        result = a / b;
+        break;
+    case '%':
+        result = a % b;
+        break;
+    case '**':
+        result = a ** b;
+        break;
+    default:
+        result = 'Неизвестная операция';
+}
+
+console.log(`${a} ${operator} ${b} = ${result}`);
+console.log(`Тип результата: ${typeof result}`);
+            </div>
+            
+            <button class="run-btn" onclick="runCalculator()">▶️ Запустить код</button>
+            <button class="clear-btn" onclick="clearOutput('calculator-output')">🗑️ Очистить вывод</button>
+            
+            <div class="output-container" id="calculator-output">
+                <h4>Результат выполнения:</h4>
+                <div id="calculator-result">Ожидание выполнения...</div>
+            </div>
+        </div>
+        
+        <!-- Массивы -->
+        <div id="arrays-example" class="example-container">
+            <h2>🔧 Работа с массивами</h2>
+            
+            <div class="instructions">
+                <h4>Инструкция:</h4>
+                <ul>
+                    <li>Измените значения true/false для включения/выключения методов</li>
+                    <li>Попробуйте разные комбинации методов</li>
+                    <li>Нажмите "Запустить код" чтобы увидеть результат в консоли (F12)</li>
+                </ul>
+            </div>
+            
+            <div class="editable-code" id="arrays-code" contenteditable="true" spellcheck="false">
+// Начальный массив
+const numbers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+
+// Выберите операции (измените true/false):
+const useMap = true;
+const useFilter = true;
+const useReduce = true;
+const useFind = false;
+
+let result = [...numbers];
+
+if (useMap) {
+    // Умножаем каждый элемент на 2
+    result = result.map(num => num * 2);
+    console.log('После map (x2):', result);
+}
+
+if (useFilter) {
+    // Оставляем только четные числа
+    result = result.filter(num => num % 2 === 0);
+    console.log('После filter (четные):', result);
+}
+
+if (useReduce) {
+    // Суммируем все элементы
+    const sum = result.reduce((total, num) => total + num, 0);
+    console.log('Сумма (reduce):', sum);
+}
+
+if (useFind) {
+    // Находим первый элемент больше 10
+    const found = numbers.find(num => num > 10);
+    console.log('Первый элемент > 10:', found);
+}
+
+// Дополнительные операции
+console.log('Исходный массив:', numbers);
+console.log('Результат:', result);
+console.log('Длина результата:', result.length);
+console.log('Обратный порядок:', [...result].reverse());
+            </div>
+            
+            <button class="run-btn" onclick="runArrays()">▶️ Запустить код</button>
+            <button class="clear-btn" onclick="clearOutput('arrays-output')">🗑️ Очистить вывод</button>
+            
+            <div class="output-container" id="arrays-output">
+                <h4>Результат выполнения:</h4>
+                <div id="arrays-result">Откройте консоль браузера (F12) чтобы увидеть результат</div>
+            </div>
+        </div>
+        
+        <!-- DOM Манипуляции -->
+        <div id="dom-example" class="example-container">
+            <h2>🌐 Манипуляции с DOM</h2>
+            
+            <div class="instructions">
+                <h4>Инструкция:</h4>
+                <ul>
+                    <li>Изменяйте цвета, текст, размеры элементов</li>
+                    <li>Добавляйте/удаляйте элементы</li>
+                    <li>Нажмите "Запустить код" чтобы применить изменения</li>
+                </ul>
+            </div>
+            
+            <div class="editable-code" id="dom-code" contenteditable="true" spellcheck="false">
+// Создаем контейнер для демонстрации
+const demoArea = document.getElementById('dom-output');
+demoArea.innerHTML = '<div id="demo-box">Привет, DOM!</div>';
+
+// Получаем элемент для работы
+const box = document.getElementById('demo-box');
+
+// Настройки (измените значения!)
+const bgColor = '#3498db';
+const textColor = 'white';
+const fontSize = '20px';
+const borderRadius = '10px';
+const addShadow = true;
+const pulseAnimation = true;
+
+// Применяем стили
+box.style.backgroundColor = bgColor;
+box.style.color = textColor;
+box.style.fontSize = fontSize;
+box.style.padding = '20px';
+box.style.borderRadius = borderRadius;
+box.style.margin = '20px 0';
+box.style.textAlign = 'center';
+box.style.transition = 'all 0.3s ease';
+
+// Добавляем тень
+if (addShadow) {
+    box.style.boxShadow = '0 4px 15px rgba(0, 0, 0, 0.2)';
+}
+
+// Добавляем анимацию
+if (pulseAnimation) {
+    box.style.animation = 'pulse 2s infinite';
+    
+    // Добавляем CSS анимацию
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+    `;
+    document.head.appendChild(style);
+}
+
+// Добавляем обработчик клика
+box.addEventListener('click', function() {
+    this.textContent = 'Клик! ' + new Date().toLocaleTimeString();
+    this.style.backgroundColor = '#e74c3c';
+    
+    setTimeout(() => {
+        this.style.backgroundColor = bgColor;
+    }, 300);
+});
+
+// Добавляем кнопки
+const buttonContainer = document.createElement('div');
+buttonContainer.style.marginTop = '20px';
+
+const addButton = document.createElement('button');
+addButton.textContent = 'Добавить элемент';
+addButton.style.margin = '5px';
+addButton.style.padding = '10px 15px';
+addButton.style.backgroundColor = '#2ecc71';
+addButton.style.color = 'white';
+addButton.style.border = 'none';
+addButton.style.borderRadius = '5px';
+addButton.style.cursor = 'pointer';
+
+addButton.addEventListener('click', function() {
+    const newElement = document.createElement('div');
+    newElement.textContent = 'Новый элемент ' + (document.querySelectorAll('.new-element').length + 1);
+    newElement.className = 'new-element';
+    newElement.style.backgroundColor = '#f39c12';
+    newElement.style.color = 'white';
+    newElement.style.padding = '10px';
+    newElement.style.margin = '5px 0';
+    newElement.style.borderRadius = '5px';
+    demoArea.appendChild(newElement);
+});
+
+const removeButton = document.createElement('button');
+removeButton.textContent = 'Удалить последний';
+removeButton.style.margin = '5px';
+removeButton.style.padding = '10px 15px';
+removeButton.style.backgroundColor = '#e74c3c';
+removeButton.style.color = 'white';
+removeButton.style.border = 'none';
+removeButton.style.borderRadius = '5px';
+removeButton.style.cursor = 'pointer';
+
+removeButton.addEventListener('click', function() {
+    const elements = document.querySelectorAll('.new-element');
+    if (elements.length > 0) {
+        elements[elements.length - 1].remove();
+    }
+});
+
+buttonContainer.appendChild(addButton);
+buttonContainer.appendChild(removeButton);
+demoArea.appendChild(buttonContainer);
+            </div>
+            
+            <button class="run-btn" onclick="runDom()">▶️ Запустить код</button>
+            <button class="clear-btn" onclick="clearOutput('dom-output')">🗑️ Очистить вывод</button>
+            
+            <div class="output-container" id="dom-output">
+                <h4>Результат выполнения:</h4>
+                <div id="dom-result">Готов к манипуляциям!</div>
+            </div>
+        </div>
+
+        <!-- Таймер -->
+        <div id="timer-example" class="example-container">
+            <h2>⏱️ Таймер обратного отсчета</h2>
+            
+            <div class="instructions">
+                <h4>Инструкция:</h4>
+                <ul>
+                    <li>Настройте время таймера в секундах</li>
+                    <li>Измените цвета и сообщения</li>
+                    <li>Нажмите "Запустить код" чтобы запустить таймер</li>
+                </ul>
+            </div>
+            
+            <div class="editable-code" id="timer-code" contenteditable="true" spellcheck="false">
+// Настройки таймера
+const seconds = 30; // Установите время в секундах
+const warningTime = 10; // Когда показывать предупреждение (секунд)
+const finalMessage = "⏰ Время вышло!";
+
+// Подготовка интерфейса
+const outputDiv = document.getElementById('timer-output');
+outputDiv.innerHTML = `
+    <div id="timer-display" style="
+        font-size: 48px;
+        text-align: center;
+        padding: 30px;
+        margin: 20px 0;
+        background: #f8f9fa;
+        border-radius: 15px;
+        font-weight: bold;
+        font-family: monospace;
+    ">00:${seconds.toString().padStart(2, '0')}</div>
+    
+    <div id="timer-controls" style="
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        margin: 20px 0;
+    ">
+        <button id="start-btn" style="
+            padding: 12px 25px;
+            background: #2ecc71;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+        ">▶️ Старт</button>
+        
+        <button id="pause-btn" style="
+            padding: 12px 25px;
+            background: #f39c12;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+        ">⏸️ Пауза</button>
+        
+        <button id="reset-btn" style="
+            padding: 12px 25px;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+        ">🔄 Сброс</button>
+    </div>
+    
+    <div id="timer-message" style="
+        text-align: center;
+        font-size: 18px;
+        color: #666;
+        margin-top: 20px;
+        padding: 15px;
+        background: #f0f7ff;
+        border-radius: 10px;
+    ">Готов к старту!</div>
+`;
+
+// Переменные таймера
+let timeLeft = seconds;
+let timerInterval = null;
+let isRunning = false;
+
+// Элементы управления
+const timerDisplay = document.getElementById('timer-display');
+const timerMessage = document.getElementById('timer-message');
+const startBtn = document.getElementById('start-btn');
+const pauseBtn = document.getElementById('pause-btn');
+const resetBtn = document.getElementById('reset-btn');
+
+// Функция обновления дисплея
+function updateDisplay() {
+    const minutes = Math.floor(timeLeft / 60);
+    const seconds = timeLeft % 60;
+    timerDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    
+    // Изменение цвета при малом времени
+    if (timeLeft <= warningTime) {
+        timerDisplay.style.color = '#e74c3c';
+        timerDisplay.style.animation = 'pulse 1s infinite';
+        
+        if (timeLeft <= 5) {
+            timerDisplay.style.animation = 'pulse 0.5s infinite';
+        }
+        
+        if (timeLeft === warningTime) {
+            timerMessage.textContent = "⚠️ Внимание! Осталось мало времени!";
+            timerMessage.style.color = '#e74c3c';
+        }
+    } else {
+        timerDisplay.style.color = '#2c3e50';
+        timerDisplay.style.animation = 'none';
+    }
+    
+    // Сообщение при завершении
+    if (timeLeft === 0) {
+        timerMessage.textContent = finalMessage;
+        timerDisplay.style.color = '#e74c3c';
+        timerDisplay.style.animation = 'none';
+        
+        // Воспроизводим звук (если разрешено)
+        try {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = 800;
+            oscillator.type = 'sine';
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 1);
+            
+            oscillator.start();
+            oscillator.stop(audioContext.currentTime + 1);
+        } catch (e) {
+            // Игнорируем ошибки аудио
+        }
+    }
+}
+
+// Функция запуска таймера
+function startTimer() {
+    if (isRunning || timeLeft <= 0) return;
+    
+    isRunning = true;
+    timerMessage.textContent = "⏱️ Таймер запущен...";
+    timerMessage.style.color = '#2ecc71';
+    
+    timerInterval = setInterval(() => {
+        timeLeft--;
+        updateDisplay();
+        
+        if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            isRunning = false;
+        }
+    }, 1000);
+}
+
+// Функция паузы
+function pauseTimer() {
+    if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        isRunning = false;
+        timerMessage.textContent = "⏸️ Таймер на паузе";
+        timerMessage.style.color = '#f39c12';
+    }
+}
+
+// Функция сброса
+function resetTimer() {
+    pauseTimer();
+    timeLeft = seconds;
+    updateDisplay();
+    timerMessage.textContent = "Готов к старту!";
+    timerMessage.style.color = '#666';
+    timerDisplay.style.color = '#2c3e50';
+    timerDisplay.style.animation = 'none';
+}
+
+// Назначаем обработчики
+startBtn.addEventListener('click', startTimer);
+pauseBtn.addEventListener('click', pauseTimer);
+resetBtn.addEventListener('click', resetTimer);
+
+// Инициализация
+updateDisplay();
+
+// Добавляем CSS анимацию
+const style = document.createElement('style');
+style.textContent = `
+    @keyframes pulse {
+        0% { opacity: 1; }
+        50% { opacity: 0.7; }
+        100% { opacity: 1; }
+    }
+`;
+document.head.appendChild(style);
+            </div>
+            
+            <button class="run-btn" onclick="runTimer()">▶️ Запустить код</button>
+            <button class="clear-btn" onclick="clearOutput('timer-output')">🗑️ Очистить вывод</button>
+            
+            <div class="output-container" id="timer-output">
+                <h4>Результат выполнения:</h4>
+                <div id="timer-result">Таймер будет отображаться здесь</div>
+            </div>
+        </div>
+        
+        <!-- Форма с валидацией -->
+        <div id="form-example" class="example-container">
+            <h2>📝 Форма с валидацией</h2>
+            
+            <div class="instructions">
+                <h4>Инструкция:</h4>
+                <ul>
+                    <li>Измените правила валидации</li>
+                    <li>Попробуйте разные комбинации полей</li>
+                    <li>Нажмите "Запустить код" чтобы создать форму</li>
+                </ul>
+            </div>
+            
+            <div class="editable-code" id="form-code" contenteditable="true" spellcheck="false">
+// Настройки формы
+const formConfig = {
+    showName: true,
+    showEmail: true,
+    showPassword: true,
+    showAge: true,
+    showPhone: false,
+    showCountry: true,
+    showNewsletter: true,
+    
+    // Правила валидации
+    minPasswordLength: 6,
+    minAge: 18,
+    maxAge: 100,
+    requirePhoneFormat: true
+};
+
+// Создаем форму
+const formOutput = document.getElementById('form-output');
+formOutput.innerHTML = '<h3>📋 Форма регистрации</h3>';
+
+const form = document.createElement('form');
+form.id = 'demo-form';
+form.style.maxWidth = '500px';
+form.style.margin = '20px auto';
+form.style.padding = '30px';
+form.style.background = '#f8f9fa';
+form.style.borderRadius = '15px';
+form.style.boxShadow = '0 2px 10px rgba(0,0,0,0.1)';
+
+// Функция создания поля
+function createField(label, type, name, placeholder, required = true) {
+    const fieldDiv = document.createElement('div');
+    fieldDiv.style.marginBottom = '20px';
+    
+    const labelEl = document.createElement('label');
+    labelEl.textContent = label;
+    labelEl.style.display = 'block';
+    labelEl.style.marginBottom = '8px';
+    labelEl.style.fontWeight = 'bold';
+    labelEl.style.color = '#2c3e50';
+    
+    const input = document.createElement('input');
+    input.type = type;
+    input.name = name;
+    input.placeholder = placeholder;
+    input.required = required;
+    input.style.width = '100%';
+    input.style.padding = '12px';
+    input.style.border = '2px solid #ddd';
+    input.style.borderRadius = '8px';
+    input.style.fontSize = '16px';
+    input.style.transition = 'border-color 0.3s ease';
+    
+    const errorDiv = document.createElement('div');
+    errorDiv.className = 'error-message';
+    errorDiv.style.color = '#e74c3c';
+    errorDiv.style.fontSize = '14px';
+    errorDiv.style.marginTop = '5px';
+    errorDiv.style.minHeight = '20px';
+    errorDiv.style.display = 'none';
+    
+    // Валидация в реальном времени
+    input.addEventListener('input', function() {
+        validateField(this, errorDiv);
+    });
+    
+    fieldDiv.appendChild(labelEl);
+    fieldDiv.appendChild(input);
+    fieldDiv.appendChild(errorDiv);
+    
+    return fieldDiv;
+}
+
+// Поле имени
+if (formConfig.showName) {
+    form.appendChild(createField('Имя *', 'text', 'name', 'Введите ваше имя'));
+}
+
+// Поле email
+if (formConfig.showEmail) {
+    const emailField = createField('Email *', 'email', 'email', 'example@mail.com');
+    form.appendChild(emailField);
+}
+
+// Поле пароля
+if (formConfig.showPassword) {
+    const passwordField = createField(
+        `Пароль * (минимум ${formConfig.minPasswordLength} символов)`, 
+        'password', 
+        'password', 
+        'Введите пароль'
+    );
+    form.appendChild(passwordField);
+}
+
+// Поле возраста
+if (formConfig.showAge) {
+    const ageField = createField(
+        `Возраст * (${formConfig.minAge}-${formConfig.maxAge} лет)`,
+        'number',
+        'age',
+        'Введите ваш возраст'
+    );
+    form.appendChild(ageField);
+}
+
+// Поле телефона
+if (formConfig.showPhone) {
+    const phoneField = createField(
+        'Телефон',
+        'tel',
+        'phone',
+        '+7 (999) 999-99-99',
+        false
+    );
+    form.appendChild(phoneField);
+}
+
+// Выбор страны
+if (formConfig.showCountry) {
+    const countryDiv = document.createElement('div');
+    countryDiv.style.marginBottom = '20px';
+    
+    const label = document.createElement('label');
+    label.textContent = 'Страна';
+    label.style.display = 'block';
+    label.style.marginBottom = '8px';
+    label.style.fontWeight = 'bold';
+    label.style.color = '#2c3e50';
+    
+    const select = document.createElement('select');
+    select.name = 'country';
+    select.style.width = '100%';
+    select.style.padding = '12px';
+    select.style.border = '2px solid #ddd';
+    select.style.borderRadius = '8px';
+    select.style.fontSize = '16px';
+    select.style.background = 'white';
+    
+    const countries = ['Выберите страну', 'Россия', 'Казахстан', 'Беларусь', 'Украина', 'Другая'];
+    countries.forEach(country => {
+        const option = document.createElement('option');
+        option.value = country;
+        option.textContent = country;
+        if (country === 'Выберите страну') option.disabled = true;
+        select.appendChild(option);
+    });
+    
+    countryDiv.appendChild(label);
+    countryDiv.appendChild(select);
+    form.appendChild(countryDiv);
+}
+
+// Чекбокс рассылки
+if (formConfig.showNewsletter) {
+    const newsletterDiv = document.createElement('div');
+    newsletterDiv.style.marginBottom = '25px';
+    newsletterDiv.style.display = 'flex';
+    newsletterDiv.style.alignItems = 'center';
+    
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.name = 'newsletter';
+    checkbox.id = 'newsletter';
+    checkbox.checked = true;
+    checkbox.style.marginRight = '10px';
+    checkbox.style.width = '18px';
+    checkbox.style.height = '18px';
+    
+    const checkboxLabel = document.createElement('label');
+    checkboxLabel.htmlFor = 'newsletter';
+    checkboxLabel.textContent = 'Хочу получать полезные материалы о JavaScript';
+    checkboxLabel.style.color = '#2c3e50';
+    
+    newsletterDiv.appendChild(checkbox);
+    newsletterDiv.appendChild(checkboxLabel);
+    form.appendChild(newsletterDiv);
+}
+
+// Кнопка отправки
+const submitButton = document.createElement('button');
+submitButton.type = 'submit';
+submitButton.textContent = '📨 Отправить форму';
+submitButton.style.width = '100%';
+submitButton.style.padding = '15px';
+submitButton.style.background = 'linear-gradient(135deg, #3498db, #2980b9)';
+submitButton.style.color = 'white';
+submitButton.style.border = 'none';
+submitButton.style.borderRadius = '8px';
+submitButton.style.fontSize = '18px';
+submitButton.style.fontWeight = 'bold';
+submitButton.style.cursor = 'pointer';
+submitButton.style.transition = 'transform 0.2s ease';
+
+submitButton.addEventListener('mouseover', function() {
+    this.style.transform = 'translateY(-2px)';
+});
+
+submitButton.addEventListener('mouseout', function() {
+    this.style.transform = 'translateY(0)';
+});
+
+form.appendChild(submitButton);
+
+// Контейнер результатов
+const resultDiv = document.createElement('div');
+resultDiv.id = 'form-result';
+resultDiv.style.marginTop = '30px';
+resultDiv.style.padding = '20px';
+resultDiv.style.background = '#f0f7ff';
+resultDiv.style.borderRadius = '10px';
+resultDiv.style.display = 'none';
+
+// Добавляем всё в DOM
+formOutput.appendChild(form);
+formOutput.appendChild(resultDiv);
+
+// Функция валидации поля
+function validateField(input, errorDiv) {
+    let isValid = true;
+    let errorMessage = '';
+    
+    input.style.borderColor = '#ddd'; // Сброс цвета
+    
+    switch(input.name) {
+        case 'name':
+            if (input.value.trim().length < 2) {
+                isValid = false;
+                errorMessage = 'Имя должно содержать минимум 2 символа';
+            }
+            break;
+            
+        case 'email':
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(input.value)) {
+                isValid = false;
+                errorMessage = 'Введите корректный email';
+            }
+            break;
+            
+        case 'password':
+            if (input.value.length < formConfig.minPasswordLength) {
+                isValid = false;
+                errorMessage = `Пароль должен содержать минимум ${formConfig.minPasswordLength} символов`;
+            }
+            break;
+            
+        case 'age':
+            const age = parseInt(input.value);
+            if (isNaN(age) || age < formConfig.minAge || age > formConfig.maxAge) {
+                isValid = false;
+                errorMessage = `Возраст должен быть от ${formConfig.minAge} до ${formConfig.maxAge}`;
+            }
+            break;
+            
+        case 'phone':
+            if (formConfig.requirePhoneFormat && input.value) {
+                const phoneRegex = /^\+7 \(\d{3}\) \d{3}-\d{2}-\d{2}$/;
+                if (!phoneRegex.test(input.value)) {
+                    isValid = false;
+                    errorMessage = 'Формат: +7 (999) 999-99-99';
+                }
+            }
+            break;
+    }
+    
+    if (!isValid && input.value) {
+        errorDiv.textContent = errorMessage;
+        errorDiv.style.display = 'block';
+        input.style.borderColor = '#e74c3c';
+    } else {
+        errorDiv.style.display = 'none';
+        if (input.value && isValid) {
+            input.style.borderColor = '#2ecc71';
+        }
+    }
+    
+    return isValid;
+}
+
+// Обработка отправки формы
+form.addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    // Проверяем все поля
+    let allValid = true;
+    const formData = {};
+    
+    const inputs = form.querySelectorAll('input, select');
+    inputs.forEach(input => {
+        const errorDiv = input.parentNode.querySelector('.error-message');
+        if (errorDiv) {
+            if (!validateField(input, errorDiv)) {
+                allValid = false;
+            }
+        }
+        
+        // Собираем данные
+        if (input.type !== 'submit') {
+            if (input.type === 'checkbox') {
+                formData[input.name] = input.checked;
+            } else {
+                formData[input.name] = input.value;
+            }
+        }
+    });
+    
+    if (allValid) {
+        resultDiv.style.display = 'block';
+        resultDiv.innerHTML = `
+            <h4 style="color: #2ecc71;">✅ Форма успешно отправлена!</h4>
+            <div style="margin-top: 15px;">
+                <strong>Отправленные данные:</strong>
+                <pre style="background: white; padding: 15px; border-radius: 8px; margin-top: 10px; overflow-x: auto;">
+${JSON.stringify(formData, null, 2)}
+                </pre>
+            </div>
+        `;
+        resultDiv.scrollIntoView({ behavior: 'smooth' });
+        
+        // Анимация успеха
+        submitButton.style.background = 'linear-gradient(135deg, #2ecc71, #27ae60)';
+        setTimeout(() => {
+            submitButton.style.background = 'linear-gradient(135deg, #3498db, #2980b9)';
+        }, 2000);
+    } else {
+        resultDiv.style.display = 'block';
+        resultDiv.innerHTML = `
+            <h4 style="color: #e74c3c;">❌ Исправьте ошибки в форме</h4>
+            <p>Пожалуйста, проверьте выделенные красным поля</p>
+        `;
+    }
+});
+            </div>
+            
+            <button class="run-btn" onclick="runForm()">▶️ Запустить код</button>
+            <button class="clear-btn" onclick="clearOutput('form-output')">🗑️ Очистить вывод</button>
+            
+            <div class="output-container" id="form-output">
+                <h4>Результат выполнения:</h4>
+                <div id="form-result">Форма появится здесь</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Функции для запуска примеров
+        function showExample(exampleId) {
+            document.querySelectorAll('.example-container').forEach(container => {
+                container.classList.remove('active');
+            });
+            
+            const example = document.getElementById(`${exampleId}-example`);
+            if (example) {
+                example.classList.add('active');
+                example.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+        
+        function clearOutput(outputId) {
+            const output = document.getElementById(outputId);
+            if (output) {
+                output.innerHTML = '<h4>Результат выполнения:</h4><div>Вывод очищен</div>';
+            }
+        }
+        
+        // Функции выполнения кода для каждого примера
+        function runCalculator() {
+            const code = document.getElementById('calculator-code').textContent;
+            const outputDiv = document.getElementById('calculator-result');
+            
+            try {
+                const originalLog = console.log;
+                let output = '';
+                
+                console.log = function(...args) {
+                    output += args.join(' ') + '\n';
+                };
+                
+                eval(code);
+                console.log = originalLog;
+                
+                outputDiv.innerHTML = `<pre style="color: #2ecc71;">${output}</pre>`;
+            } catch (error) {
+                outputDiv.innerHTML = `<pre style="color: #e74c3c;">Ошибка: ${error.message}</pre>`;
+            }
+        }
+        
+        function runArrays() {
+            const code = document.getElementById('arrays-code').textContent;
+            const outputDiv = document.getElementById('arrays-result');
+            
+            try {
+                outputDiv.innerHTML = '<div style="color: #f39c12;">✅ Код выполнен! Откройте консоль браузера (F12) чтобы увидеть результат</div>';
+                eval(code);
+            } catch (error) {
+                outputDiv.innerHTML = `<pre style="color: #e74c3c;">Ошибка: ${error.message}</pre>`;
+            }
+        }
+        
+        function runDom() {
+            const code = document.getElementById('dom-code').textContent;
+            
+            try {
+                eval(code);
+            } catch (error) {
+                const outputDiv = document.getElementById('dom-output');
+                outputDiv.innerHTML = `<pre style="color: #e74c3c;">Ошибка: ${error.message}</pre>`;
+            }
+        }
+        
+        function runTimer() {
+            const code = document.getElementById('timer-code').textContent;
+            
+            try {
+                eval(code);
+            } catch (error) {
+                const outputDiv = document.getElementById('timer-output');
+                outputDiv.innerHTML = `<pre style="color: #e74c3c;">Ошибка: ${error.message}</pre>`;
+            }
+        }
+        
+        function runForm() {
+            const code = document.getElementById('form-code').textContent;
+            
+            try {
+                eval(code);
+            } catch (error) {
+                const outputDiv = document.getElementById('form-output');
+                outputDiv.innerHTML = `<pre style="color: #e74c3c;">Ошибка: ${error.message}</pre>`;
+            }
+        }
+        
+        // Показываем первый пример по умолчанию
+        document.addEventListener('DOMContentLoaded', function() {
+            showExample('calculator');
+        });
+    </script>
+</body>
+</html>

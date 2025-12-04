@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Практические задания | Modern JS Guide</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary: #3498db;
+            --primary-dark: #2980b9;
+            --secondary: #2c3e50;
+            --accent: #e74c3c;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --light: #f5f7fa;
+            --dark: #2c3e50;
+            --white: #ffffff;
+            --shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+        
+        body {
+            background-color: var(--light);
+            color: var(--dark);
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: var(--white);
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: var(--shadow);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .header h1 {
+            color: var(--secondary);
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 1.1rem;
+        }
+        
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--primary);
+            color: var(--white);
+            padding: 10px 20px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: var(--transition);
+            border: 2px solid transparent;
+            margin-bottom: 30px;
+            cursor: pointer;
+        }
+        
+        .back-btn:hover {
+            background: transparent;
+            color: var(--primary);
+            border-color: var(--primary);
+            transform: translateX(-5px);
+        }
+        
+        .difficulty-filter {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .difficulty-btn {
+            padding: 8px 20px;
+            background: #f0f0f0;
+            color: #666;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+        
+        .difficulty-btn:hover {
+            background: #e0e0e0;
+        }
+        
+        .difficulty-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .difficulty-btn.easy.active {
+            background: var(--success);
+        }
+        
+        .difficulty-btn.medium.active {
+            background: var(--warning);
+        }
+        
+        .difficulty-btn.hard.active {
+            background: var(--accent);
+        }
+        
+        .tasks-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .task-card {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 25px;
+            transition: var(--transition);
+            border: 1px solid #eaeaea;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .task-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            border-color: var(--primary);
+            background: var(--white);
+        }
+        
+        .task-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+        }
+        
+        .task-card.easy::before {
+            background: var(--success);
+        }
+        
+        .task-card.medium::before {
+            background: var(--warning);
+        }
+        
+        .task-card.hard::before {
+            background: var(--accent);
+        }
+        
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .task-difficulty {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .task-difficulty.easy {
+            background: rgba(46, 204, 113, 0.1);
+            color: #27ae60;
+        }
+        
+        .task-difficulty.medium {
+            background: rgba(243, 156, 18, 0.1);
+            color: #d35400;
+        }
+        
+        .task-difficulty.hard {
+            background: rgba(231, 76, 60, 0.1);
+            color: #c0392b;
+        }
+        
+        .task-number {
+            font-size: 0.9rem;
+            color: #666;
+            font-weight: 600;
+        }
+        
+        .task-card h3 {
+            color: var(--secondary);
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+        
+        .task-description {
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+        
+        .task-requirements {
+            background: #f0f7ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 3px solid var(--primary);
+        }
+        
+        .task-requirements h4 {
+            color: var(--secondary);
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+        
+        .task-requirements ul {
+            margin-left: 20px;
+            color: #666;
+        }
+        
+        .task-requirements li {
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+        
+        .code-editor {
+            background: var(--dark);
+            color: var(--light);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95rem;
+            min-height: 150px;
+            outline: none;
+            border: 2px solid transparent;
+            transition: var(--transition);
+            white-space: pre-wrap;
+        }
+        
+        .code-editor:focus {
+            border-color: var(--primary);
+        }
+        
+        .task-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .run-btn {
+            background: var(--success);
+            color: var(--white);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+            justify-content: center;
+        }
+        
+        .run-btn:hover {
+            background: #27ae60;
+            transform: translateY(-2px);
+        }
+        
+        .hint-btn {
+            background: var(--warning);
+            color: var(--white);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .hint-btn:hover {
+            background: #e67e22;
+            transform: translateY(-2px);
+        }
+        
+        .result-container {
+            background: #f0f7ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border: 1px solid #e0e0e0;
+            font-family: 'Courier New', monospace;
+            display: none;
+        }
+        
+        .result-container.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .result-container.success {
+            background: rgba(46, 204, 113, 0.1);
+            border-color: rgba(46, 204, 113, 0.3);
+        }
+        
+        .result-container.error {
+            background: rgba(231, 76, 60, 0.1);
+            border-color: rgba(231, 76, 60, 0.3);
+        }
+        
+        .result-container h4 {
+            color: var(--secondary);
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+        
+        .progress-container {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 40px;
+        }
+        
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background: #e0e0e0;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--success), var(--primary));
+            border-radius: 5px;
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+        
+        .progress-stats {
+            display: flex;
+            justify-content: space-between;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .tasks-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 Практические задания по JavaScript</h1>
+            <p>Решайте задачи и проверяйте свои знания на практике</p>
+        </div>
+        
+        <button class="back-btn" onclick="window.history.back()">← Назад</button>
+        
+        <div class="difficulty-filter">
+            <button class="difficulty-btn easy active" onclick="filterTasks('all')">Все задачи</button>
+            <button class="difficulty-btn easy" onclick="filterTasks('easy')">🟢 Легкие</button>
+            <button class="difficulty-btn medium" onclick="filterTasks('medium')">🟡 Средние</button>
+            <button class="difficulty-btn hard" onclick="filterTasks('hard')">🔴 Сложные</button>
+        </div>
+        
+        <!-- Прогресс -->
+        <div class="progress-container">
+            <div class="progress-header">
+                <h3 style="color: var(--secondary);">📊 Ваш прогресс</h3>
+                <span id="progress-percent">0%</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            <div class="progress-stats">
+                <span>Выполнено: <span id="completed-count">0</span> из <span id="total-count">12</span></span>
+                <span id="progress-text">Начните решать задачи!</span>
+            </div>
+        </div>
+        
+        <div class="tasks-grid">
+            <!-- Задача 1: Сумма двух чисел -->
+            <div class="task-card easy" data-difficulty="easy">
+                <div class="task-header">
+                    <span class="task-number">Задача #1</span>
+                    <span class="task-difficulty easy">🟢 Легкая</span>
+                </div>
+                <h3>Сумма двух чисел</h3>
+                <div class="task-description">
+                    Напишите функцию, которая принимает два числа и возвращает их сумму.
+                </div>
+                
+                <div class="task-requirements">
+                    <h4>Требования:</h4>
+                    <ul>
+                        <li>Функция должна называться <code>sum</code></li>
+                        <li>Принимает два параметра: <code>a</code> и <code>b</code></li>
+                        <li>Возвращает сумму этих чисел</li>
+                        <li>Должна работать с любыми числами</li>
+                    </ul>
+                </div>
+                
+                <div class="code-editor" contenteditable="true" spellcheck="false" data-task="1">
+// Напишите функцию sum здесь
+function sum(a, b) {
+    // Ваш код здесь
+    return a + b;
+}
+
+// Тесты (не изменяйте эту часть)
+console.log("Тест 1:", sum(5, 3) === 8 ? "✅ Пройден" : "❌ Не пройден");
+console.log("Тест 2:", sum(-2, 7) === 5 ? "✅ Пройден" : "❌ Не пройден");
+console.log("Тест 3:", sum(0, 0) === 0 ? "✅ Пройден" : "❌ Не пройден");
+                </div>
+                
+                <div class="task-buttons">
+                    <button class="run-btn" onclick="runTask(1)">▶️ Проверить решение</button>
+                    <button class="hint-btn" onclick="showHint(1)">💡 Подсказка</button>
+                </div>
+                
+                <div class="result-container" id="result-1"></div>
+            </div>
+            
+            <!-- Задача 2: Наибольшее число -->
+            <div class="task-card easy" data-difficulty="easy">
+                <div class="task-header">
+                    <span class="task-number">Задача #2</span>
+                    <span class="task-difficulty easy">🟢 Легкая</span>
+                </div>
+                <h3>Наибольшее число</h3>
+                <div class="task-description">
+                    Напишите функцию, которая находит наибольшее из трех чисел.
+                </div>
+                
+                <div class="task-requirements">
+                    <h4>Требования:</h4>
+                    <ul>
+                        <li>Функция должна называться <code>findMax</code></li>
+                        <li>Принимает три параметра: <code>a</code>, <code>b</code>, <code>c</code></li>
+                        <li>Возвращает наибольшее из них</li>
+                        <li>Используйте условия if/else</li>
+                    </ul>
+                </div>
+                
+                <div class="code-editor" contenteditable="true" spellcheck="false" data-task="2">
+// Напишите функцию findMax здесь
+function findMax(a, b, c) {
+    // Ваш код здесь
+    let max = a;
+    if (b > max) max = b;
+    if (c > max) max = c;
+    return max;
+}
+
+// Тесты (не изменяйте эту часть)
+console.log("Тест 1:", findMax(1, 2, 3) === 3 ? "✅ Пройден" : "❌ Не пройден");
+console.log("Тест 2:", findMax(10, 5, 8) === 10 ? "✅ Пройден" : "❌ Не пройден");
+console.log("Тест 3:", findMax(-1, -5, -3) === -1 ? "✅ Пройден" : "❌ Не пройден");
+                </div>
+                
+                <div class="task-buttons">
+                    <button class="run-btn" onclick="runTask(2)">▶️ Проверить решение</button>
+                    <button class="hint-btn" onclick="showHint(2)">💡 Подсказка</button>
+                </div>
+                
+                <div class="result-container" id="result-2"></div>
+            </div>
+            
+            <!-- Задача 3: Четные числа -->
+            <div class="task-card easy" data-difficulty="easy">
+                <div class="task-header">
+                    <span class="task-number">Задача #3</span>
+                    <span class="task-difficulty easy">🟢 Легкая</span>
+                </div>
+                <h3>Четные числа</h3>
+                <div class="task-description">
+                    Напишите функцию, которая возвращает массив четных чисел из исходного массива.
+                </div>
+                
+                <div class="task-requirements">
+                    <h4>Требования:</h4>
+                    <ul>
+                        <li>Функция должна называться <code>getEvenNumbers</code></li>
+                        <li>Принимает массив чисел</li>
+                        <li>Возвращает новый массив только с четными числами</li>
+                        <li>Используйте метод <code>filter</code></li>
+                    </ul>
+                </div>
+                
+                <div class="code-editor" contenteditable="true" spellcheck="false" data-task="3">
+// Напишите функцию getEvenNumbers здесь
+function getEvenNumbers(arr) {
+    // Ваш код здесь
+    return arr.filter(num => num % 2 === 0);
+}
+
+// Тесты (не изменяйте эту часть)
+const test1 = getEvenNumbers([1, 2, 3, 4, 5, 6]);
+const test2 = getEvenNumbers([10, 15, 20, 25]);
+const test3 = getEvenNumbers([0, 1, 2]);
+
+console.log("Тест 1:", JSON.stringify(test1) === JSON.stringify([2, 4, 6]) ? "✅ Пройден" : "❌ Не пройден");
+console.log("Тест 2:", JSON.stringify(test2) === JSON.stringify([10, 20]) ? "✅ Пройден" : "❌ Не пройден");
+console.log("Тест 3:", JSON.stringify(test3) === JSON.stringify([0, 2]) ? "✅ Пройден" : "❌ Не пройден");
+                </div>
+                
+                <div class="task-buttons">
+                    <button class="run-btn" onclick="runTask(3)">▶️ Проверить решение</button>
+                    <button class="hint-btn" onclick="showHint(3)">💡 Подсказка</button>
+                </div>
+                
+                <div class="result-container" id="result-3"></div>
+            </div>
+            
+            <!-- Задача 4: Факториал числа -->
+            <div class="task-card medium" data-difficulty="medium">
+                <div class="task-header">
+                    <span class="task-number">Задача #4</span>
+                    <span class="task-difficulty medium">🟡 Средняя</span>
+                </div>
+                <h3>Факториал числа</h3>
+                <div class="task-description">
+                    Напишите функцию для вычисления факториала числа (рекурсивно).
+                </div>
+                
+                <div class="task-requirements">
+                    <h4>Требования:</h4>
+                    <ul>
+                        <li>Функция должна называться <code>factorial</code></li>
+                        <li>Принимает одно число n</li>
+                        <li>Возвращает n!</li>
+                        <li>Используйте рекурсию</li>
+                        <li>Факториал 0 равен 1</li>
+                    </ul>
+                </div>
+                
+                <div class="code-editor" contenteditable="true" spellcheck="false" data-task="4">
+// Напишите функцию factorial здесь
+function factorial(n) {
+    // Ваш код здесь
+    if (n === 0 || n === 1) {
+        return 1;
+    }
+    return n * factorial(n - 1);
+}
+
+// Тесты (не изменяйте эту часть)
+console.log("Тест 1:", factorial(0) === 1 ? "✅ Пройден" : "❌ Не пройден");
+console.log("Тест 2:", factorial(1) === 1 ? "✅ Пройден" : "❌ Не пройден");
+console.log("Тест 3:", factorial(5) === 120 ? "✅ Пройден" : "❌ Не пройден");
+console.log("Тест 4:", factorial(7) === 5040 ? "✅ Пройден" : "❌ Не пройден");
+                </div>
+                
+                <div class="task-buttons">
+                    <button class="run-btn" onclick="runTask(4)">▶️ Проверить решение</button>
+                    <button class="hint-btn" onclick="showHint(4)">💡 Подсказка</button>
+                </div>
+                
+                <div class="result-container" id="result-4"></div>
+            </div>
+            
+            <!-- Задача 5: Палиндром -->
+            <div class="task-card medium" data-difficulty="medium">
+                <div class="task-header">
+                    <span class="task-number">Задача #5</span>
+                    <span class="task-difficulty medium">🟡 Средняя</span>
+                </div>
+                <h3>Палиндром</h3>
+                <div class="task-description">
+                    Напишите функцию, которая проверяет, является ли строка палиндромом.
+                </div>
+                
+                <div class="task-requirements">
+                    <h4>Требования:</h4>
+                    <ul>
+                        <li>Функция должна называться <code>isPalindrome</code></li>
+                        <li>Принимает строку</li>
+                        <li>Возвращает true/false</li>
+                        <li>Игнорировать регистр и пробелы</li>
+                    </ul>
+                </div>
+                
+                <div class="code-editor" contenteditable="true" spellcheck="false" data-task="5">
+// Напишите функцию isPalindrome здесь
+function isPalindrome(str) {
+    // Ваш код здесь
+    const cleanStr = str.toLowerCase().replace(/[^a-zа-я0-9]/g, '');
+    return cleanStr === cleanStr.split('').reverse().join('');
+}
+
+// Тесты (не изменяйте эту часть)
+console.log("Тест 1:", isPalindrome("А роза упала на лапу Азора") === true ? "✅ Пройден" : "❌ Не пройден");
+console.log("Тест 2:", isPalindrome("JavaScript") === false ? "✅ Пройден" : "❌ Не пройден");
+console.log("Тест 3:", isPalindrome("12321") === true ? "✅ Пройден" : "❌ Не пройден");
+console.log("Тест 4:", isPalindrome("Привет") === false ? "✅ Пройден" : "❌ Не пройден");
+                </div>
+                
+                <div class="task-buttons">
+                    <button class="run-btn" onclick="runTask(5)">▶️ Проверить решение</button>
+                    <button class="hint-btn" onclick="showHint(5)">💡 Подсказка</button>
+                </div>
+                
+                <div class="result-container" id="result-5"></div>
+            </div>
+            
+            <!-- Задача 6: Сумма элементов массива -->
+            <div class="task-card medium" data-difficulty="medium">
+                <div class="task-header">
+                    <span class="task-number">Задача #6</span>
+                    <span class="task-difficulty medium">🟡 Средняя</span>
+                </div>
+                <h3>Сумма элементов массива</h3>
+                <div class="task-description">
+                    Напишите функцию, которая вычисляет сумму всех элементов массива.
+                </div>
+                
+                <div class="task-requirements">
+                    <h4>Требования:</h4>
+                    <ul>
+                        <li>Функция должна называться <code>sumArray</code></li>
+                        <li>Принимает массив чисел</li>
+                        <li>Возвращает сумму всех элементов</li>
+                        <li>Используйте метод <code>reduce</code></li>
+                    </ul>
+                </div>
+                
+                <div class="code-editor" contenteditable="true" spellcheck="false" data-task="6">
+// Напишите функцию sumArray здесь
+function sumArray(arr) {
+    // Ваш код здесь
+    return arr.reduce((sum, num) => sum + num, 0);
+}
+
+// Тесты (не изменяйте эту часть)
+console.log("Тест 1:", sumArray([1, 2, 3, 4, 5]) === 15 ? "✅ Пройден" : "❌ Не пройден");
+console.log("Тест 2:", sumArray([10, -5, 3]) === 8 ? "✅ Пройден" : "❌ Не пройден");
+console.log("Тест 3:", sumArray([]) === 0 ? "✅ Пройден" : "❌ Не пройден");
+console.log("Тест 4:", sumArray([0, 0, 0]) === 0 ? "✅ Пройден" : "❌ Не пройден");
+                </div>
+                
+                <div class="task-buttons">
+                    <button class="run-btn" onclick="runTask(6)">▶️ Проверить решение</button>
+                    <button class="hint-btn" onclick="showHint(6)">💡 Подсказка</button>
+                </div>
+                
+                <div class="result-container" id="result-6"></div>
+            </div>
+            
+            <!-- Задача 7: Уникальные значения -->
+            <div class="task-card medium" data-difficulty="medium">
+                <div class="task-header">
+                    <span class="task-number">Задача #7</span>
+                    <span class="task-difficulty medium">🟡 Средняя</span>
+                </div>
+                <h3>Уникальные значения</h3>
+                <div class="task-description">
+                    Напишите функцию, которая возвращает массив уникальных значений из исходного массива.
+                </div>
+                
+                <div class="task-requirements">
+                    <h4>Требования:</h4>
+                    <ul>
+                        <li>Функция должна называться <code>unique</code></li>
+                        <li>Принимает массив</li>
+                        <li>Возвращает новый массив без повторяющихся элементов</li>
+                        <li>Используйте <code>Set</code> или другие методы</li>
+                    </ul>
+                </div>
+                
+                <div class="code-editor" contenteditable="true" spellcheck="false" data-task="7">
+// Напишите функцию unique здесь
+function unique(arr) {
+    // Ваш код здесь
+    return [...new Set(arr)];
+}
+
+// Тесты (не изменяйте эту часть)
+console.log("Тест 1:", JSON.stringify(unique([1, 2, 2, 3, 4, 4, 5])) === JSON.stringify([1, 2, 3, 4, 5]) ? "✅ Пройден" : "❌ Не пройден");
+console.log("Тест 2:", JSON.stringify(unique(['a', 'b', 'a', 'c', 'b'])) === JSON.stringify(['a', 'b', 'c']) ? "✅ Пройден" : "❌ Не пройден");
+console.log("Тест 3:", JSON.stringify(unique([])) === JSON.stringify([]) ? "✅ Пройден" : "❌ Не пройден");
+console.log("Тест 4:", JSON.stringify(unique([1, 1, 1, 1])) === JSON.stringify([1]) ? "✅ Пройден" : "❌ Не пройден");
+                </div>
+                
+                <div class="task-buttons">
+                    <button class="run-btn" onclick="runTask(7)">▶️ Проверить решение</button>
+                    <button class="hint-btn" onclick="showHint(7)">💡 Подсказка</button>
+                </div>
+                
+                <div class="result-container" id="result-7"></div>
+            </div>
+            
+            <!-- Задача 8: Поиск простых чисел -->
+            <div class="task-card hard" data-difficulty="hard">
+                <div class="task-header">
+                    <span class="task-number">Задача #8</span>
+                    <span class="task-difficulty hard">🔴 Сложная</span>
+                </div>
+                <h3>Поиск простых чисел</h3>
+                <div class="task-description">
+                    Напишите функцию, которая находит все простые числа до заданного числа n.
+                </div>
+                
+                <div class="task-requirements">
+                    <h4>Требования:</h4>
+                    <ul>
+                        <li>Функция должна называться <code>findPrimes</code></li>
+                        <li>Принимает число n</li>
+                        <li>Возвращает массив простых чисел до n</li>
+                        <li>Простое число делится только на 1 и само себя</li>
+                    </ul>
+                </div>
+                
+                <div class="code-editor" contenteditable="true" spellcheck="false" data-task="8">
+// Напишите функцию findPrimes здесь
+function findPrimes(n) {
+    // Ваш код здесь
+    const primes = [];
+    for (let i = 2; i <= n; i++) {
+        let isPrime = true;
+        for (let j = 2; j <= Math.sqrt(i); j++) {
+            if (i % j === 0) {
+                isPrime = false;
+                break;
+            }
+        }
+        if (isPrime) primes.push(i);
+    }
+    return primes;
+}
+
+// Тесты (не изменяйте эту часть)
+console.log("Тест 1:", JSON.stringify(findPrimes(10)) === JSON.stringify([2, 3, 5, 7]) ? "✅ Пройден" : "❌ Не пройден");
+console.log("Тест 2:", JSON.stringify(findPrimes(20)) === JSON.stringify([2, 3, 5, 7, 11, 13, 17, 19]) ? "✅ Пройден" : "❌ Не пройден");
+console.log("Тест 3:", JSON.stringify(findPrimes(1)) === JSON.stringify([]) ? "✅ Пройден" : "❌ Не пройден");
+console.log("Тест 4:", JSON.stringify(findPrimes(2)) === JSON.stringify([2]) ? "✅ Пройден" : "❌ Не пройден");
+                </div>
+                
+                <div class="task-buttons">
+                    <button class="run-btn" onclick="runTask(8)">▶️ Проверить решение</button>
+                    <button class="hint-btn" onclick="showHint(8)">💡 Подсказка</button>
+                </div>
+                
+                <div class="result-container" id="result-8"></div>
+            </div>
+            
+            <!-- Задача 9: Глубокое копирование объекта -->
+            <div class="task-card hard" data-difficulty="hard">
+                <div class="task-header">
+                    <span class="task-number">Задача #9</span>
+                    <span class="task-difficulty hard">🔴 Сложная</span>
+                </div>
+                <h3>Глубокое копирование объекта</h3>
+                <div class="task-description">
+                    Напишите функцию для глубокого копирования объекта (со всеми вложенными объектами).
+                </div>
+                
+                <div class="task-requirements">
+                    <h4>Требования:</h4>
+                    <ul>
+                        <li>Функция должна называться <code>deepCopy</code></li>
+                        <li>Принимает объект</li>
+                        <li>Возвращает полную копию объекта</li>
+                        <li>Должна работать с массивами, объектами, примитивами</li>
+                    </ul>
+                </div>
+                
+                <div class="code-editor" contenteditable="true" spellcheck="false" data-task="9">
+// Напишите функцию deepCopy здесь
+function deepCopy(obj) {
+    // Ваш код здесь
+    if (obj === null || typeof obj !== 'object') {
+        return obj;
+    }
+    
+    if (Array.isArray(obj)) {
+        return obj.map(item => deepCopy(item));
+    }
+    
+    const copied = {};
+    for (const key in obj) {
+        if (obj.hasOwnProperty(key)) {
+            copied[key] = deepCopy(obj[key]);
+        }
+    }
+    return copied;
+}
+
+// Тесты (не изменяйте эту часть)
+const original = {
+    name: "Иван",
+    age: 30,
+    address: {
+        city: "Москва",
+        street: "Ленина"
+    },
+    hobbies: ["чтение", "спорт"]
+};
+
+const copied = deepCopy(original);
+copied.address.city = "Санкт-Петербург";
+copied.hobbies.push("музыка");
+
+console.log("Тест 1:", original.address.city === "Москва" ? "✅ Пройден" : "❌ Не пройден");
+console.log("Тест 2:", copied.address.city === "Санкт-Петербург" ? "✅ Пройден" : "❌ Не пройден");
+console.log("Тест 3:", original.hobbies.length === 2 ? "✅ Пройден" : "❌ Не пройден");
+console.log("Тест 4:", copied.hobbies.length === 3 ? "✅ Пройден" : "❌ Не пройден");
+                </div>
+                
+                <div class="task-buttons">
+                    <button class="run-btn" onclick="runTask(9)">▶️ Проверить решение</button>
+                    <button class="hint-btn" onclick="showHint(9)">💡 Подсказка</button>
+                </div>
+                
+                <div class="result-container" id="result-9"></div>
+            </div>
+            
+            <!-- Задача 10: Фибоначчи с мемоизацией -->
+            <div class="task-card hard" data-difficulty="hard">
+                <div class="task-header">
+                    <span class="task-number">Задача #10</span>
+                    <span class="task-difficulty hard">🔴 Сложная</span>
+                </div>
+                <h3>Числа Фибоначчи с мемоизацией</h3>
+                <div class="task-description">
+                    Напишите функцию для вычисления чисел Фибоначчи с оптимизацией (мемоизацией).
+                </div>
+                
+                <div class="task-requirements">
+                    <h4>Требования:</h4>
+                    <ul>
+                        <li>Функция должна называться <code>fibonacci</code></li>
+                        <li>Принимает число n</li>
+                        <li>Возвращает n-ное число Фибоначчи</li>
+                        <li>Используйте мемоизацию для оптимизации</li>
+                    </ul>
+                </div>
+                
+                <div class="code-editor" contenteditable="true" spellcheck="false" data-task="10">
+// Напишите функцию fibonacci здесь
+function fibonacci(n, memo = {}) {
+    // Ваш код здесь
+    if (n in memo) return memo[n];
+    if (n <= 1) return n;
+    
+    memo[n] = fibonacci(n - 1, memo) + fibonacci(n - 2, memo);
+    return memo[n];
+}
+
+// Тесты (не изменяйте эту часть)
+console.log("Тест 1:", fibonacci(0) === 0 ? "✅ Пройден" : "❌ Не пройден");
+console.log("Тест 2:", fibonacci(1) === 1 ? "✅ Пройден" : "❌ Не пройден");
+console.log("Тест 3:", fibonacci(6) === 8 ? "✅ Пройден" : "❌ Не пройден");
+console.log("Тест 4:", fibonacci(10) === 55 ? "✅ Пройден" : "❌ Не пройден");
+console.log("Тест 5 (производительность):");
+const start = performance.now();
+fibonacci(40);
+const end = performance.now();
+console.log(end - start < 100 ? "✅ Пройден (быстро)" : "❌ Не пройден (медленно)");
+                </div>
+                
+                <div class="task-buttons">
+                    <button class="run-btn" onclick="runTask(10)">▶️ Проверить решение</button>
+                    <button class="hint-btn" onclick="showHint(10)">💡 Подсказка</button>
+                </div>
+                
+                <div class="result-container" id="result-10"></div>
+            </div>
+            
+            <!-- Задача 11: Дебаунс функция -->
+            <div class="task-card hard" data-difficulty="hard">
+                <div class="task-header">
+                    <span class="task-number">Задача #11</span>
+                    <span class="task-difficulty hard">🔴 Сложная</span>
+                </div>
+                <h3>Дебаунс функция</h3>
+                <div class="task-description">
+                    Реализуйте функцию debounce для ограничения частоты вызова функции.
+                </div>
+                
+                <div class="task-requirements">
+                    <h4>Требования:</h4>
+                    <ul>
+                        <li>Функция должна называться <code>debounce</code></li>
+                        <li>Принимает функцию и время задержки</li>
+                        <li>Возвращает новую функцию</li>
+                        <li>Вызывает оригинальную функцию только после паузы</li>
+                    </ul>
+                </div>
+                
+                <div class="code-editor" contenteditable="true" spellcheck="false" data-task="11">
+// Напишите функцию debounce здесь
+function debounce(func, delay) {
+    // Ваш код здесь
+    let timeoutId;
+    return function(...args) {
+        clearTimeout(timeoutId);
+        timeoutId = setTimeout(() => {
+            func.apply(this, args);
+        }, delay);
+    };
+}
+
+// Тесты (не изменяйте эту часть)
+let callCount = 0;
+const testFunc = () => callCount++;
+
+const debounced = debounce(testFunc, 100);
+
+// Быстрые вызовы
+debounced();
+debounced();
+debounced();
+
+setTimeout(() => {
+    console.log("Тест 1:", callCount === 1 ? "✅ Пройден" : "❌ Не пройден");
+    
+    // Еще вызовы
+    debounced();
+    debounced();
+    
+    setTimeout(() => {
+        console.log("Тест 2:", callCount === 2 ? "✅ Пройден" : "❌ Не пройден");
+    }, 150);
+}, 150);
+                </div>
+                
+                <div class="task-buttons">
+                    <button class="run-btn" onclick="runTask(11)">▶️ Проверить решение</button>
+                    <button class="hint-btn" onclick="showHint(11)">💡 Подсказка</button>
+                </div>
+                
+                <div class="result-container" id="result-11"></div>
+            </div>
+            
+            <!-- Задача 12: Promise с таймаутом -->
+            <div class="task-card hard" data-difficulty="hard">
+                <div class="task-header">
+                    <span class="task-number">Задача #12</span>
+                    <span class="task-difficulty hard">🔴 Сложная</span>
+                </div>
+                <h3>Promise с таймаутом</h3>
+                <div class="task-description">
+                    Создайте функцию, которая добавляет таймаут к Promise.
+                </div>
+                
+                <div class="task-requirements">
+                    <h4>Требования:</h4>
+                    <ul>
+                        <li>Функция должна называться <code>promiseWithTimeout</code></li>
+                        <li>Принимает Promise и время таймаута</li>
+                        <li>Возвращает новый Promise</li>
+                        <li>Отклоняет с ошибкой, если Promise не выполнился за время</li>
+                    </ul>
+                </div>
+                
+                <div class="code-editor" contenteditable="true" spellcheck="false" data-task="12">
+// Напишите функцию promiseWithTimeout здесь
+function promiseWithTimeout(promise, timeout) {
+    // Ваш код здесь
+    let timeoutId;
+    const timeoutPromise = new Promise((_, reject) => {
+        timeoutId = setTimeout(() => {
+            reject(new Error('Таймаут'));
+        }, timeout);
+    });
+    
+    return Promise.race([promise, timeoutPromise])
+        .finally(() => clearTimeout(timeoutId));
+}
+
+// Тесты (не изменяйте эту часть)
+console.log("Начинаем тесты...");
+
+// Тест 1: Promise успевает
+const fastPromise = new Promise(resolve => setTimeout(() => resolve('Успех'), 50));
+promiseWithTimeout(fastPromise, 100)
+    .then(result => {
+        console.log("Тест 1:", result === 'Успех' ? "✅ Пройден" : "❌ Не пройден");
+    })
+    .catch(() => console.log("Тест 1: ❌ Не пройден"));
+
+// Тест 2: Таймаут
+const slowPromise = new Promise(resolve => setTimeout(() => resolve('Успех'), 200));
+promiseWithTimeout(slowPromise, 100)
+    .then(() => console.log("Тест 2: ❌ Не пройден"))
+    .catch(error => {
+        console.log("Тест 2:", error.message === 'Таймаут' ? "✅ Пройден" : "❌ Не пройден");
+    });
+                </div>
+                
+                <div class="task-buttons">
+                    <button class="run-btn" onclick="runTask(12)">▶️ Проверить решение</button>
+                    <button class="hint-btn" onclick="showHint(12)">💡 Подсказка</button>
+                </div>
+                
+                <div class="result-container" id="result-12"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Хранение состояния задач
+        let completedTasks = JSON.parse(localStorage.getItem('jsPracticeCompleted') || '[]');
+        const totalTasks = 12;
+        
+        // Инициализация прогресса
+        function updateProgress() {
+            const completed = completedTasks.length;
+            const percent = Math.round((completed / totalTasks) * 100);
+            
+            document.getElementById('completed-count').textContent = completed;
+            document.getElementById('total-count').textContent = totalTasks;
+            document.getElementById('progress-percent').textContent = percent + '%';
+            document.getElementById('progress-fill').style.width = percent + '%';
+            
+            let progressText = 'Начните решать задачи!';
+            if (completed > 0 && completed < totalTasks) {
+                progressText = `Продолжайте в том же духе!`;
+            } else if (completed === totalTasks) {
+                progressText = '🎉 Все задачи выполнены!';
+            }
+            document.getElementById('progress-text').textContent = progressText;
+        }
+        
+        // Фильтрация задач по сложности
+        function filterTasks(difficulty) {
+            const tasks = document.querySelectorAll('.task-card');
+            const buttons = document.querySelectorAll('.difficulty-btn');
+            
+            // Обновляем активную кнопку
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Показываем/скрываем задачи
+            tasks.forEach(task => {
+                if (difficulty === 'all' || task.dataset.difficulty === difficulty) {
+                    task.style.display = 'block';
+                    setTimeout(() => {
+                        task.style.opacity = '1';
+                        task.style.transform = 'translateY(0)';
+                    }, 10);
+                } else {
+                    task.style.opacity = '0';
+                    task.style.transform = 'translateY(10px)';
+                    setTimeout(() => {
+                        task.style.display = 'none';
+                    }, 300);
+                }
+            });
+        }
+        
+        // Выполнение задачи
+        function runTask(taskNumber) {
+            const codeEditor = document.querySelector(`.code-editor[data-task="${taskNumber}"]`);
+            const resultContainer = document.getElementById(`result-${taskNumber}`);
+            
+            if (!codeEditor || !resultContainer) return;
+            
+            const code = codeEditor.textContent;
+            
+            try {
+                // Сохраняем оригинальный console.log
+                const originalLog = console.log;
+                let output = [];
+                
+                // Перехватываем вывод
+                console.log = function(...args) {
+                    output.push(args.join(' '));
+                    originalLog.apply(console, args);
+                };
+                
+                // Выполняем код
+                eval(code);
+                
+                // Восстанавливаем console.log
+                console.log = originalLog;
+                
+                // Проверяем результаты
+                const successCount = output.filter(line => line.includes('✅')).length;
+                const totalTests = output.filter(line => line.includes('✅') || line.includes('❌')).length;
+                const allPassed = successCount === totalTests;
+                
+                // Обновляем результат
+                resultContainer.innerHTML = `
+                    <h4>${allPassed ? '🎉 Отлично!' : '🤔 Есть ошибки'}</h4>
+                    <div style="margin: 10px 0; padding: 10px; background: ${allPassed ? '#e8f6ef' : '#fdeded'}; border-radius: 5px;">
+                        <strong>Результаты тестов:</strong><br>
+                        ${output.map(line => `<div style="margin: 5px 0;">${line}</div>`).join('')}
+                    </div>
+                    <div style="color: ${allPassed ? '#27ae60' : '#c0392b'}; font-weight: bold;">
+                        ${allPassed ? '✅ Все тесты пройдены!' : `✅ ${successCount} из ${totalTests} тестов пройдено`}
+                    </div>
+                `;
+                
+                if (allPassed) {
+                    resultContainer.classList.add('success');
+                    if (!completedTasks.includes(taskNumber)) {
+                        completedTasks.push(taskNumber);
+                        localStorage.setItem('jsPracticeCompleted', JSON.stringify(completedTasks));
+                        updateProgress();
+                    }
+                } else {
+                    resultContainer.classList.add('error');
+                }
+                
+                resultContainer.classList.add('show');
+                resultContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                
+            } catch (error) {
+                resultContainer.innerHTML = `
+                    <h4>❌ Ошибка выполнения</h4>
+                    <div style="color: #c0392b; margin-top: 10px;">
+                        <strong>Сообщение:</strong> ${error.message}<br>
+                        <strong>Строка:</strong> ${error.lineNumber || 'неизвестно'}
+                    </div>
+                `;
+                resultContainer.classList.add('error', 'show');
+                resultContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+        
+        // Показ подсказок
+        function showHint(taskNumber) {
+            const hints = {
+                1: "Просто сложите два числа с помощью оператора +",
+                2: "Используйте переменную для хранения максимального значения и сравнивайте с другими",
+                3: "Метод filter принимает функцию, которая возвращает true для элементов, которые нужно оставить",
+                4: "Рекурсия: factorial(n) = n * factorial(n-1), а factorial(0) = 1",
+                5: "Уберите пробелы и приведите к нижнему регистру, затем сравните строку с её перевернутой версией",
+                6: "Метод reduce принимает функцию-аккумулятор и начальное значение",
+                7: "Используйте Set для удаления дубликатов, затем преобразуйте обратно в массив",
+                8: "Простое число делится только на 1 и само себя. Проверяйте делимость до квадратного корня числа",
+                9: "Используйте рекурсию для обработки вложенных объектов и массивов",
+                10: "Сохраняйте уже вычисленные значения в объекте memo",
+                11: "Используйте setTimeout и clearTimeout для отмены предыдущих вызовов",
+                12: "Используйте Promise.race для соревнования между оригинальным Promise и таймаутом"
+            };
+            
+            alert(`💡 Подсказка для задачи ${taskNumber}:\n\n${hints[taskNumber] || 'Подсказка недоступна'}`);
+        }
+        
+        // Инициализация при загрузке
+        document.addEventListener('DOMContentLoaded', function() {
+            updateProgress();
+            
+            // Отмечаем выполненные задачи
+            completedTasks.forEach(taskNum => {
+                const resultContainer = document.getElementById(`result-${taskNum}`);
+                if (resultContainer) {
+                    resultContainer.innerHTML = `
+                        <h4>✅ Задача выполнена</h4>
+                        <div style="color: #27ae60; margin-top: 10px;">
+                            Эта задача уже выполнена! Вы можете изменить решение и проверить его снова.
+                        </div>
+                    `;
+                    resultContainer.classList.add('success', 'show');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
